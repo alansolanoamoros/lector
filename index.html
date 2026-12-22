@@ -72,7 +72,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 
 /* Carátula animada: tres escenas que se turnan, sin personas reales */
 #gArt{align-self:center;width:min(78vw,300px);height:min(30vh,220px);perspective:600px}#gArt svg{width:100%;height:100%;overflow:visible}
-#guia.conArte #gStart{min-height:28vh}
+#guia.conArte #gStart{min-height:26vh;flex:0 0 auto}#gArt{flex:0 0 auto}
 .pg{transform-box:fill-box;animation:abrir 2.4s ease-out both}.pg.l{transform-origin:right center}.pg.r{transform-origin:left center;animation-name:abrirR}
 @keyframes abrir{from{transform:scaleX(.05)}to{transform:scaleX(1)}}@keyframes abrirR{from{transform:scaleX(.05)}to{transform:scaleX(1)}}
 .lt{font:700 22px Georgia,serif;fill:var(--ac);opacity:0;animation:volar 3.2s ease-in infinite}
@@ -480,9 +480,8 @@ function showGuide(open){
 // Carátula animada: libro que se abre, noche de lectura e ícono en 3D, una distinta cada vez que se abre la app
 const ARTES=[
 `<svg viewBox="0 0 300 220"><g transform="translate(150 150)">
-<path class="pg l" d="M0 0 L-110 -14 L-110 50 L0 64Z" fill="#fff" stroke="#1f5fbf" stroke-width="4"/>
-<path class="pg r" d="M0 0 L110 -14 L110 50 L0 64Z" fill="#fff" stroke="#1f5fbf" stroke-width="4"/>
-<path d="M-90 6 L-20 14 M-90 20 L-20 28 M-90 34 L-30 41 M20 14 L90 6 M20 28 L90 20 M30 41 L90 34" stroke="#b9c0cc" stroke-width="4" stroke-linecap="round"/>
+<g class="pg l"><path d="M0 0 L-110 -14 L-110 50 L0 64Z" fill="#fff" stroke="#1f5fbf" stroke-width="4"/><path d="M-90 6 L-20 14 M-90 20 L-20 28 M-90 34 L-30 41" stroke="#b9c0cc" stroke-width="4" stroke-linecap="round"/></g>
+<g class="pg r"><path d="M0 0 L110 -14 L110 50 L0 64Z" fill="#fff" stroke="#1f5fbf" stroke-width="4"/><path d="M20 14 L90 6 M20 28 L90 20 M30 41 L90 34" stroke="#b9c0cc" stroke-width="4" stroke-linecap="round"/></g>
 <text class="lt" x="-40" y="-10" style="--x:-30px">a</text><text class="lt" x="-8" y="-14" style="--x:0px;animation-delay:.6s">b</text>
 <text class="lt" x="24" y="-10" style="--x:30px;animation-delay:1.2s">c</text><text class="lt" x="-24" y="-8" style="--x:-12px;animation-delay:1.8s">e</text>
 <text class="lt" x="10" y="-6" style="--x:16px;animation-delay:2.4s">o</text>
@@ -528,7 +527,7 @@ guideLabel();
 $('guia').onclick=e=>{if(e.target.closest('#gChoice'))return;if(!$('gStart').hidden)$('gStart').onclick()};
 showGuide(true);
 if(guideOn())$('gStart').focus();
-else{$('gStart').textContent='Toca para entrar';$('gStart').setAttribute('aria-label','Entrar');setTimeout(()=>{if(!guideOn()||!firstRun)showGuide(false)},1200)}
+else{$('gStart').textContent='Toca para entrar';$('gStart').setAttribute('aria-label','Entrar');setTimeout(()=>{if(!guideOn()||!firstRun)showGuide(false)},2600)}
 
 // Pantalla Apoya la causa: los pagos se activarán con Google Play; por ahora solo avisan.
 $('menuBtn').onclick=()=>{openDlg($('menu'),$('mTit'));speakGuide('Menú abierto.')};
