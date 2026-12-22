@@ -478,7 +478,7 @@ function showGuide(open){
   document.querySelector('main').inert=open;document.querySelector('footer').inert=open;
 }
 
-// Carátula: dos videos (noche de lectura y letras que vuelan) y tres animaciones (libro, noche e ícono en 3D), una distinta cada vez que se abre la app
+// Carátula: dos videos (noche de lectura y libro que se abre) y tres animaciones (libro, noche e ícono en 3D), una distinta cada vez que se abre la app
 const ARTES=[
 `<svg viewBox="0 0 300 220"><g transform="translate(150 150)">
 <g class="pg l"><path d="M0 0 L-110 -14 L-110 50 L0 64Z" fill="#fff" stroke="#1f5fbf" stroke-width="4"/><path d="M-90 6 L-20 14 M-90 20 L-20 28 M-90 34 L-30 41" stroke="#b9c0cc" stroke-width="4" stroke-linecap="round"/></g>
@@ -501,7 +501,7 @@ const ARTES=[
 `<div style="position:relative;width:100%;height:100%"><div id="cubo" style="position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:26px;box-shadow:0 18px 30px #0005"><svg viewBox="0 0 100 100" style="display:block;width:100%;height:100%"><rect width="100" height="100" rx="24" fill="#1f5fbf"/>
 <path d="M28 38 L42 38 L60 22 L60 78 L42 62 L28 62Z" fill="#fff"/><path d="M68 36 Q76 50 68 64" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M76 28 Q90 50 76 72" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>
 <svg viewBox="0 0 300 220" style="position:absolute;inset:0;width:100%;height:100%"><text class="orb" x="150" y="12">A</text><text class="orb" x="150" y="12" style="animation-delay:-2s">b</text><text class="orb" x="150" y="12" style="animation-delay:-4s">C</text><text class="orb" x="150" y="12" style="animation-delay:-6s">ñ</text></svg></div>`];
-const VIDEOS=['caratula-noche','caratula-letras'];
+const VIDEOS=['caratula-noche','caratula-libro'];
 // Orden de la rotación: video, animación, video, animación, animación
 const ORDEN=[{v:0},{a:0},{v:1},{a:1},{a:2}];
 let caratulaVideo=null;
