@@ -46,7 +46,11 @@ html.noscroll,html.noscroll body{overflow:hidden}dialog{overscroll-behavior:cont
 .libMeta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}.libBar{flex:1;height:5px;border-radius:3px;background:var(--hl);overflow:hidden}.libBar span{display:block;height:100%;background:var(--ac)}
 .libDel{flex:0 0 auto;padding:0 12px;font-size:14px}
 #home:not([hidden])~#status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.strip{display:block;width:100%;text-align:left;font-size:14px;padding:10px 14px;margin:12px 0 0;background:var(--card);border:1px dashed var(--ac);border-radius:12px}
+.causaCard{margin:16px 0 8px;padding:18px 16px;background:var(--card);border:2px solid var(--ac);border-radius:16px;text-align:center}
+.causaCard h2{font-family:Georgia,"Times New Roman",serif;font-size:26px;line-height:1.2;margin:0 0 8px;color:var(--ac)}
+.causaCard p{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.45;margin:0 0 14px}
+.monto0{font-size:52px;font-weight:800;line-height:1;color:var(--ac)}.montoTxt{font-size:15px;color:var(--mut);margin:6px 0 2px}.montoNota{font-size:14px;color:var(--mut);margin:0 0 16px}
+.serParte{display:block;width:100%;min-height:58px;font-size:21px;font-weight:800;background:var(--ac);color:var(--bg);border:0;border-radius:14px}.serParte:hover:not(:disabled){background:var(--ac);filter:brightness(1.1)}
 .dHead{display:flex;align-items:center;gap:10px;margin:0 0 8px}.dHead h1{margin:0;flex:1}.back{flex:0 0 48px;font-size:24px;line-height:1;padding:0}#causa h1{margin-top:0}#causa h2{font-size:19px;margin:18px 0 6px}#causa p{margin:0 0 8px}
 .causa{width:100%;min-height:56px;font-weight:700;margin:6px 0;background:var(--card);border:2px solid var(--ac);color:var(--ac)}
 .pagos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pagos button{font-size:20px}
@@ -77,7 +81,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <h2 class="libTit">Mi biblioteca</h2>
 <p id="libEmpty">Aquí aparecerán los documentos que abras, con cuánto llevas de cada uno.</p>
 <ul id="lib"></ul>
-<button id="causaStrip" class="strip">Apoya la causa: niños ciegos o con dificultades para leer. Aún no hay aportes, porque la app está en pruebas. Toca para conocerla.</button>
+<section class="causaCard" aria-labelledby="causaTit">
+<h2 id="causaTit">Leer abre mundos</h2>
+<p>Con tu apoyo, más niñas y niños con dificultades para leer, o con discapacidad visual, pueden disfrutar de los libros.</p>
+<div class="monto0" id="recaudado" aria-describedby="montoTxt">$0</div>
+<p class="montoTxt" id="montoTxt">recaudado para la causa</p>
+<p class="montoNota">Aún no hay aportes, porque la app está en pruebas.</p>
+<button id="causaStrip" class="serParte">Quiero ser parte</button>
+</section>
 </section>
 <input type="file" id="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
 <p id="status" role="status">Elige un documento. Se procesa en tu celular.</p>
@@ -122,7 +133,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <h2>Quiénes somos</h2>
 <p>Lector en voz alta es un proyecto de Alan Solano, docente universitario en Lima, para que estudiantes, docentes y personas que se cansan de leer en pantalla puedan escuchar sus documentos.</p>
 <h2>La causa</h2>
-<p>Parte de lo que se recibe irá a instituciones peruanas que trabajan con niños ciegos o con dificultades para leer. Las instituciones aliadas se anunciarán cuando confirmen la alianza.</p>
+<p>Parte de lo que se recibe irá a instituciones peruanas que acompañan a niñas y niños con dificultades para leer o con discapacidad visual. Las instituciones aliadas se anunciarán cuando confirmen la alianza.</p>
 <h2>Cuánto se destina</h2>
 <p>El 20 % de lo que queda después de la comisión de Google. Si llegamos a la meta del primer año, sube al 30 % el año siguiente.</p>
 <h2>La app es gratis</h2>
@@ -441,7 +452,7 @@ const WELCOME='Hola, bienvenido a Lector en voz alta. Esta app lee en voz alta t
  'En el inicio están el botón Seguir escuchando, el botón Abrir PDF o Word y tu biblioteca con los documentos que abriste. Arriba a la derecha están el cambio de pantalla clara u oscura y el botón Menú. Cuando lees, abajo están los botones Atrás, Escuchar y Adelante; más abajo, la velocidad, los capítulos y la voz; y arriba a la izquierda, la flecha para volver al inicio. '+
  'En el Menú están el temporizador, probar la voz, la guía por voz, compartir y Apoya la causa. '+
  'Cuando vuelvas, la app sigue donde te quedaste. Mientras esté activa la guía, te iré diciendo lo que pasa. '+
- 'Esta app es gratis y apoya la lectura de niños ciegos o con dificultades para leer; conoce la causa en el Menú, con el botón Apoya la causa. '+
+ 'Esta app es gratis y ayuda a que más niñas y niños con dificultades para leer, o con discapacidad visual, disfruten de los libros; puedes sumarte con el botón Quiero ser parte, en el inicio. '+
  'En esta pantalla hay dos botones. El primero dice Seguir con la guía por voz. El segundo, más abajo, dice Desactivar la guía; úsalo si ves bien la pantalla.';
 function showGuide(open){
   $('guia').hidden=!open;
@@ -537,7 +548,7 @@ function showHome(){
 }
 $('homeBtn').onclick=()=>{if(history.state&&history.state.view==='reader')history.back();else showHome()};
 $('resumeBtn').onclick=()=>{const f=libGet()[0];if(f)openLib(f.id)};
-$('causaStrip').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'))};
+$('causaStrip').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'));const t=$('pUnico');t.setAttribute('tabindex','-1');t.scrollIntoView({block:'start'});t.focus();speakGuide('Elige cómo apoyar: pago único de 5, 10 o 15 dólares, o un apoyo mensual desde 2 dólares.')};
 // El documento que estaba abierto antes de que existiera la biblioteca pasa a ella
 async function initLib(){
   try{if(!libGet().length){const r=await (await caches.open('lector-ultimo')).match('ultimo');
