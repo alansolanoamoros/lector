@@ -33,8 +33,9 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 .big{display:block;width:100%;min-height:72px;font-size:21px;font-weight:700;border-radius:14px}#gStart{min-height:45vh;background:var(--ac);color:var(--bg);border:0;font-size:26px}#gKeep{background:var(--ac);color:var(--bg);border:0}
 #causa h1{margin-top:0}#causa h2{font-size:19px;margin:18px 0 6px}#causa p{margin:0 0 8px}
 .causa{width:100%;min-height:56px;font-weight:700;margin:6px 0;background:var(--card);border:2px solid var(--ac);color:var(--ac)}
-.pagos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}.pagos button{min-height:56px;font-weight:600}
-#guideBtn{width:100%;min-height:56px;font-weight:600;margin:6px 0}
+.pagos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pagos button{font-size:20px}
+.mensual{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.monto{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:600}.monto input{width:5.5em;min-height:56px;font:inherit;padding:0 8px;border:1px solid var(--mut);border-radius:10px;background:var(--bg);color:var(--ink)}.pagoMes{min-height:56px;font-weight:600;flex:1}.pagos button{min-height:56px;font-weight:600}
+
 #list button,#close{display:block;width:100%;margin-bottom:8px;padding:8px 12px;text-align:left}#close{text-align:center}
 </style>
 </head>
@@ -49,7 +50,7 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <label class="awake sleep" for="sleep">Temporizador para dormir <select id="sleep" aria-label="Temporizador para dormir"><option value="0">Sin temporizador</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">60 minutos</option></select></label>
 <p id="sleepInfo" style="font-size:14px;color:var(--mut);margin:0 0 8px" aria-live="polite"></p>
 <div class="share"><button id="test">Probar la voz</button></div>
-<button id="guideBtn" aria-pressed="true">Guía por voz: activada</button>
+<label class="awake guide"><input type="checkbox" id="guideBtn" role="switch"> Guía por voz (avisos hablados para personas que no ven)</label>
 <button id="causaBtn" class="causa">Apoya la causa</button>
 <p id="vhelp" style="font-size:14px;color:var(--mut)">Para cambiar entre voz de hombre y de mujer, entra en los Ajustes del celular, busca "Texto a voz", abre los ajustes del motor de Google, elige el idioma y escoge otra voz. La app usará esa voz.</p>
 <div id="doc"></div>
@@ -71,7 +72,7 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 </div>
 </div>
 <dialog id="causa" aria-labelledby="cTit">
-<h1 id="cTit">Apoya la causa</h1>
+<h1 id="cTit" tabindex="-1">Apoya la causa</h1>
 <h2>Quiénes somos</h2>
 <p>Lector en voz alta es un proyecto de Alan Solano, docente universitario en Lima, para que estudiantes, docentes y personas que se cansan de leer en pantalla puedan escuchar sus documentos.</p>
 <h2>La causa</h2>
@@ -80,22 +81,28 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <p>El 20 % de lo que queda después de la comisión de Google. Si llegamos a la meta del primer año, sube al 30 % el año siguiente.</p>
 <h2>La app es gratis</h2>
 <p>Todas las funciones son gratis para siempre. Si puedes, apóyanos con un pago voluntario.</p>
-<div class="pagos" role="group" aria-label="Opciones de apoyo">
-<button class="pago">Pago único de 5 dólares</button><button class="pago">Pago único de 10 dólares</button><button class="pago">Pago único de 15 dólares</button>
-<button class="pago">Apoyo anual de 12 dólares</button><button class="pago">Apoyo mensual desde 2 dólares</button>
+<h2 id="pUnico">Pago único</h2>
+<div class="pagos" role="group" aria-labelledby="pUnico">
+<button class="pago" aria-label="Pago único de 5 dólares">$5</button><button class="pago" aria-label="Pago único de 10 dólares">$10</button><button class="pago" aria-label="Pago único de 15 dólares">$15</button>
 </div>
+<h2 id="pMes">Apoyo mensual</h2>
+<div class="mensual" role="group" aria-labelledby="pMes">
+<label class="monto">$ <input type="number" id="montoMes" inputmode="decimal" min="2" step="1" value="2" aria-label="Monto mensual en dólares, mínimo 2"> al mes</label>
+<button id="pagoMes" class="pagoMes">Apoyar cada mes</button>
+</div>
+<p style="font-size:14px;color:var(--mut)">El mínimo es $2 al mes. Lo cancelas cuando quieras.</p>
 <p id="pagoInfo" role="status" style="color:var(--mut);margin-top:8px"></p>
 <button id="webBtn" style="width:100%;margin:8px 0">Conoce la causa en nuestra página web</button>
 <button id="cClose" style="width:100%">Cerrar</button>
 </dialog>
-<dialog id="toc"><h1>Capítulos</h1><div id="list"></div><button id="close">Cerrar</button></dialog>
+<dialog id="toc"><h1 id="tTit" tabindex="-1">Capítulos</h1><div id="list"></div><button id="close">Cerrar</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
 const $=id=>document.getElementById(id), synth=window.speechSynthesis;
 let parts=[],spans=[],i=0,playing=false,run=0,key='',voices=[],loadId=0,docName='',heads=[],detected='es',sleepEnd=0,sleepT=0;
-function say(t){$('status').textContent=t;if(guideOn()&&!/^Preparando/.test(t))speakGuide(t)}
+function say(t){$('status').textContent=t;if(guideOn()&&$('guia').hidden&&!/^Preparando/.test(t))speakGuide(t)}
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 
 // Idioma de lectura. Se detecta del documento y se puede cambiar; se recuerda por documento.
@@ -242,7 +249,7 @@ function go(n,start){
   if(start||playing){if(!playing){playing=true;armSleep()}playing=true;$('play').textContent='Pausa';speak();silence().play().catch(()=>{});if(ms)ms.playbackState='playing';wake()}else mark();
 }
 $('play').onclick=()=>{if(!parts.length)return say('Primero abre un documento.');if(playing){stop();speakGuide('Pausado. Toca Escuchar para seguir.')}else go(i,true)};
-$('chap').onclick=()=>$('toc').showModal();
+$('chap').onclick=()=>{$('toc').showModal();$('toc').scrollTop=0;$('tTit').focus()};
 $('close').onclick=()=>$('toc').close();
 $('prev').onclick=()=>go(i-1);
 $('next').onclick=()=>go(i+1);
@@ -340,8 +347,10 @@ if(new URLSearchParams(location.search).has('shared'))(async()=>{
 // Guía por voz para personas que no ven: sonido de apertura, bienvenida hablada la primera vez y avisos hablados.
 // La pantalla y el sonido necesitan un primer toque, porque los celulares no dejan sonar una página antes de eso.
 function guideOn(){try{return localStorage.getItem('guia')!=='no'}catch(e){return true}}
+let lastGuide='',lastGuideAt=0;
 function speakGuide(t){
   if(!synth||playing||!guideOn())return;
+  if(t===lastGuide&&Date.now()-lastGuideAt<4000)return;lastGuide=t;lastGuideAt=Date.now();
   synth.cancel();
   const u=new SpeechSynthesisUtterance(t);
   const es=synth.getVoices().find(v=>v.lang.toLowerCase().startsWith('es'));
@@ -364,10 +373,11 @@ function showGuide(open){
   $('guia').hidden=!open;
   document.querySelector('main').inert=open;document.querySelector('footer').inert=open;
 }
-function guideLabel(){const on=guideOn();$('guideBtn').textContent='Guía por voz: '+(on?'activada':'desactivada');$('guideBtn').setAttribute('aria-pressed',on)}
+function guideLabel(){$('guideBtn').checked=guideOn()}
 let firstRun=false;try{firstRun=localStorage.getItem('guia')===null}catch(e){}
+let started=false;
 $('gStart').onclick=e=>{
-  e?.stopPropagation();
+  e?.stopPropagation();if(started)return;started=true;
   if(!guideOn()){showGuide(false);return}
   chime();
   if(firstRun){$('gStart').hidden=true;$('gChoice').hidden=false;$('gKeep').focus();setTimeout(()=>speakGuide(WELCOME),500)}
@@ -375,7 +385,7 @@ $('gStart').onclick=e=>{
 };
 $('gKeep').onclick=()=>{store('guia','si');firstRun=false;showGuide(false);guideLabel();speakGuide('Guía activada. Ahora toca Abrir PDF o Word.')};
 $('gOff').onclick=()=>{store('guia','no');firstRun=false;synth?.cancel();showGuide(false);guideLabel()};
-$('guideBtn').onclick=()=>{const on=!guideOn();store('guia',on?'si':'no');guideLabel();if(on)speakGuide('Guía por voz activada.');else if(!playing)synth?.cancel()};
+$('guideBtn').onchange=()=>{const on=$('guideBtn').checked;store('guia',on?'si':'no');if(on)speakGuide('Guía por voz activada.');else if(!playing)synth?.cancel()};
 guideLabel();
 // Carátula al abrir: con la guía activa espera un toque en cualquier parte; sin guía pasa sola, sin sonido.
 $('guia').onclick=e=>{if(e.target.closest('#gChoice'))return;if(!$('gStart').hidden)$('gStart').onclick()};
@@ -384,9 +394,10 @@ if(guideOn())$('gStart').focus();
 else{$('gStart').textContent='Toca para entrar';$('gStart').setAttribute('aria-label','Entrar');setTimeout(()=>{if(!guideOn()||!firstRun)showGuide(false)},1200)}
 
 // Pantalla Apoya la causa: los pagos se activarán con Google Play; por ahora solo avisan.
-$('causaBtn').onclick=()=>{$('pagoInfo').textContent='';$('causa').showModal();speakGuide('Apoya la causa. Aquí está quiénes somos, la causa y las opciones de apoyo.')};
+$('causaBtn').onclick=()=>{$('pagoInfo').textContent='';$('causa').showModal();$('causa').scrollTop=0;$('cTit').focus();speakGuide('Apoya la causa. Aquí está quiénes somos, la causa y las opciones de apoyo.')};
 $('cClose').onclick=()=>$('causa').close();
 document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{const t='Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer apoyar.';$('pagoInfo').textContent=t;speakGuide(t)});
+$('pagoMes').onclick=()=>{const v=parseFloat(String($('montoMes').value).replace(',','.'));let t;if(!(v>=2))t='El mínimo es $2 al mes.';else t='Gracias. El apoyo mensual de $'+v+' estará disponible pronto, cuando la app esté en Google Play.';$('pagoInfo').textContent=t;speakGuide(t.replace('$2','2 dólares').replace('$'+v,v+' dólares'))};
 $('webBtn').onclick=()=>{const t='La página web estará disponible pronto.';$('pagoInfo').textContent=t;speakGuide(t)};
 </script>
 </body>
