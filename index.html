@@ -40,12 +40,13 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <div class="share"><button id="share">Compartir con un amigo</button><button id="li">Compartir en LinkedIn</button></div>
 <label class="awake"><input type="checkbox" id="awake"> Mantener la pantalla encendida mientras escucho</label>
 <div class="share"><button id="test">Probar la voz</button></div>
+<p id="vhelp" style="font-size:14px;color:var(--mut)">Para cambiar entre voz de hombre y de mujer, entra en los Ajustes del celular, busca "Texto a voz", abre los ajustes del motor de Google, elige el idioma y escoge otra voz. La app usará esa voz.</p>
 <div id="doc"></div>
 </main>
 <footer>
 <div class="row"><button id="prev">Atrás</button><button id="play">Escuchar</button><button id="next">Adelante</button></div>
 <div class="row"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" min="0.6" max="2" step="0.1" value="1"><select id="lang" aria-label="Idioma del documento"><option value="auto">Idioma automático</option><option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option><option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option></select></div>
-<div class="row"><button id="chap" disabled>Capítulos</button><select id="pitch" aria-label="Estilo de voz"><option value="1|1" selected>Voz normal</option><option value="0.7|0.85">Mayor, grave y pausada</option><option value="1.15|1.08">Joven</option><option value="1.6|1.05">Infantil</option></select><select id="voice" aria-label="Voz"></select></div>
+<div class="row"><button id="chap" disabled>Capítulos</button><select id="pitch" aria-label="Estilo de voz" hidden><option value="1|1" selected>Voz normal</option></select><select id="voice" aria-label="Voz"></select></div>
 </footer>
 <dialog id="toc"><h1>Capítulos</h1><div id="list"></div><button id="close">Cerrar</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -81,7 +82,9 @@ function loadVoices(){
   const missing=!voices.length&&all.length;
   if(!voices.length)voices=all.slice();
   const pick=$('voice').value&&voices.some(v=>v.name===$('voice').value)?$('voice').value:(store('voz:'+L)||(L==='es'?store('voz'):null));
-  $('voice').replaceChildren(...voices.map(v=>new Option(v.name+' ('+v.lang+')',v.name)));
+  const REG={es:'España',mx:'México',us:'Estados Unidos',ar:'Argentina',co:'Colombia',pe:'Perú',cl:'Chile',gb:'Reino Unido',au:'Australia',in:'India',br:'Brasil',pt:'Portugal',fr:'Francia',ca:'Canadá',it:'Italia',de:'Alemania'};
+  const nice=v=>{const [l,r]=v.lang.toLowerCase().split(/[-_]/);const lang=(LANGS[l]||[v.lang])[0];return lang+(r&&REG[r]?' de '+REG[r]:'')+(v.localService===false?' (en línea)':'')};
+  $('voice').replaceChildren(...voices.map(v=>new Option(nice(v),v.name)));
   if(voices.some(v=>v.name===pick))$('voice').value=pick;
   if(missing&&parts.length)say('Tu celular no tiene una voz en '+LANGS[L][0].toLowerCase()+'. Para instalarla, busca "Texto a voz" en los Ajustes del celular, entra al motor de Google y descarga los datos de voz de ese idioma.');
 }
