@@ -23,6 +23,10 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);padding:10p
 button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mut);border-radius:10px;min-height:48px;min-width:0}
 button{flex:1}#play{flex:2;background:var(--ac);color:var(--bg);border:0;font-weight:700}
 select{flex:1;font-size:15px}input[type=range]{flex:1;min-width:0}
+#doc h2{font-size:21px;line-height:1.3;margin:34px 0 12px;padding-top:18px;border-top:3px solid var(--ac);color:var(--ac)}
+button:disabled{opacity:.45}
+dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--ink);border:0;border-radius:14px;padding:16px}
+#list button,#close{display:block;width:100%;margin-bottom:8px;padding:8px 12px;text-align:left}#close{text-align:center}
 </style>
 </head>
 <body>
@@ -36,8 +40,9 @@ select{flex:1;font-size:15px}input[type=range]{flex:1;min-width:0}
 <footer>
 <div class="row"><button id="prev">Atrás</button><button id="play">Escuchar</button><button id="next">Adelante</button></div>
 <div class="row"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" min="0.6" max="2" step="0.1" value="1"></div>
-<div class="row"><select id="voice" aria-label="Voz"></select></div>
+<div class="row"><button id="chap" disabled>Capítulos</button><select id="voice" aria-label="Voz"></select></div>
 </footer>
+<dialog id="toc"><h1>Capítulos</h1><div id="list"></div><button id="close">Cerrar</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -56,14 +61,54 @@ function loadVoices(){
 }
 if(synth){loadVoices();synth.onvoiceschanged=loadVoices}else say('Este navegador no puede leer en voz alta. Abre la página en Chrome o Safari.');
 
-async function pdfText(buf){
-  const pdf=await pdfjsLib.getDocument({data:buf}).promise, out=[];
+const HEAD=/^(cap[ií]tulo|parte|secci[oó]n|unidad|lecci[oó]n|ley|pr[oó]logo|introducci[oó]n|conclusi[oó]n|conclusiones|ep[ií]logo|anexo)(\s+(\d+|[ivxl]+|uno|dos|tres|cuatro|cinco))?(\s*[:.\-].*)?$/i;
+const norm=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const isPageNo=t=>/^(p[aá]g(ina|\.)?\s*)?[-–]?\s*\d{1,4}(\s*(de|\/)\s*\d{1,4})?\s*[-–]?$/i.test(t);
+
+async function pdfBlocks(buf){
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise, pages=[];
   for(let p=1;p<=pdf.numPages;p++){
-    say('Leyendo página '+p+' de '+pdf.numPages);
-    const c=await (await pdf.getPage(p)).getTextContent();
-    out.push(c.items.map(x=>x.str+(x.hasEOL?'\n':'')).join('').replace(/-\n/g,'').replace(/([^.:!?])\n/g,'$1 '));
+    say('Preparando el documento, '+Math.round(p/pdf.numPages*100)+'%');
+    const c=await (await pdf.getPage(p)).getTextContent(), lines=[]; let t='',size=0,y=null;
+    const flush=()=>{t=t.replace(/\s+/g,' ').trim();if(t&&!isPageNo(t))lines.push({t,size,y});t='';size=0;y=null};
+    for(const x of c.items){
+      if(x.str.trim()){if(y!==null&&Math.abs(x.transform[5]-y)>x.height*.8)flush();size=Math.max(size,x.height);if(y===null)y=x.transform[5]}
+      t+=x.str; if(x.hasEOL)flush();
+    }
+    flush(); pages.push(lines);
   }
-  return out.join('\n');
+  // Encabezados y pies que se repiten en muchas páginas no se leen
+  const seen={};
+  pages.forEach(l=>new Set([l[0],l[l.length-1]].filter(Boolean).map(x=>norm(x.t.replace(/\d+/g,'')))).forEach(k=>seen[k]=(seen[k]||0)+1));
+  const repeated=(x,n,len)=>(n===0||n===len-1)&&pages.length>3&&seen[norm(x.t.replace(/\d+/g,''))]>pages.length*.4&&!HEAD.test(x.t);
+  // El tamaño del texto normal es el que más letras acumula
+  const weight={};pages.flat().forEach(x=>{const k=Math.round(x.size*2)/2;weight[k]=(weight[k]||0)+x.t.length});
+  const body=+Object.keys(weight).sort((a,b)=>weight[b]-weight[a])[0];
+  const marks=new Set();
+  try{const walk=a=>a.forEach(o=>{marks.add(norm(o.title));walk(o.items||[])});walk(await pdf.getOutline()||[])}catch(e){}
+  const out=[]; let prev=null;
+  pages.forEach(lines=>lines.forEach((x,n)=>{
+    if(repeated(x,n,lines.length))return;
+    const head=x.t.length<=90&&/\p{L}/u.test(x.t)&&(x.size>body*1.18||marks.has(norm(x.t))||HEAD.test(x.t));
+    const last=out[out.length-1];
+    const gap=prev&&prev.y-x.y>x.size*1.9;
+    if(head){
+      if(last&&last.h&&prev&&prev.head&&Math.abs(prev.size-x.size)<1)last.t+=' '+x.t;else out.push({t:x.t,h:true});
+    }else if(last&&!last.h&&!gap){
+      last.t=/\p{L}-$/u.test(last.t)?last.t.slice(0,-1)+x.t:last.t+' '+x.t;
+    }else out.push({t:x.t,h:false});
+    prev={...x,head};
+  }));
+  return out;
+}
+async function docxBlocks(buf){
+  const html=(await mammoth.convertToHtml({arrayBuffer:buf},{convertImage:mammoth.images.imgElement(()=>Promise.resolve({src:''}))})).value;
+  const nodes=new DOMParser().parseFromString(html,'text/html').querySelectorAll('h1,h2,h3,h4,h5,h6,p,li');
+  return [...nodes].filter(n=>!n.querySelector('p,li')).map(n=>{
+    const t=n.textContent.replace(/\s+/g,' ').trim();
+    const bold=[...n.querySelectorAll('strong')].map(b=>b.textContent).join('').trim()===t;
+    return {t,h:t.length<=90&&(/^H/.test(n.tagName)||HEAD.test(t)||(bold&&n.tagName==='P'&&!/[.,;]$/.test(t)))};
+  }).filter(b=>b.t&&!isPageNo(b.t));
 }
 function split(text){
   const out=[];
@@ -78,18 +123,26 @@ function split(text){
 }
 async function openFile(f){
   if(!f)return;
-  stop(); const mine=++loadId; parts=[];spans=[];$('doc').replaceChildren(); say('Abriendo '+f.name);
+  stop(); const mine=++loadId; parts=[];spans=[];$('doc').replaceChildren();$('chap').disabled=true; say('Abriendo '+f.name);
   try{
-    const buf=await f.arrayBuffer(); let text;
-    if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')text=await pdfText(buf);
-    else if(/\.docx$/i.test(f.name)||f.type.includes('wordprocessingml'))text=(await mammoth.extractRawText({arrayBuffer:buf})).value;
+    const buf=await f.arrayBuffer(); let blocks;
+    if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')blocks=await pdfBlocks(buf);
+    else if(/\.docx$/i.test(f.name)||f.type.includes('wordprocessingml'))blocks=await docxBlocks(buf);
     else return say('Solo abro PDF o Word .docx. Si es un .doc antiguo, guárdalo como .docx.');
     if(mine!==loadId)return;
-    parts=split(text);
+    const paras=blocks.map(b=>({h:b.h,s:b.h?[b.t]:split(b.t)}));
+    parts=paras.flatMap(p=>p.s);
     if(!parts.length)return say('No encontré texto. Puede ser un PDF escaneado como imagen.');
     key='pos:'+f.name+':'+f.size; i=Math.min(+store(key)||0,parts.length-1);
-    spans=parts.map((t,n)=>{const s=document.createElement('span');s.textContent=t+' ';s.onclick=()=>go(n,true);return s});
-    $('doc').replaceChildren(...spans); mark();
+    spans=[];const heads=[];
+    for(const p of paras){
+      const el=document.createElement(p.h?'h2':'p');
+      for(const t of p.s){const n=spans.length,sp=document.createElement('span');sp.textContent=t+' ';sp.onclick=()=>go(n,true);el.append(sp);spans.push(sp);if(p.h)heads.push({t,n})}
+      $('doc').append(el);
+    }
+    $('list').replaceChildren(...heads.map(x=>{const b=document.createElement('button');b.textContent=x.t;b.onclick=()=>{$('toc').close();go(x.n,true)};return b}));
+    $('chap').disabled=!heads.length;
+    mark();
     say(f.name+'. Toca Escuchar o una frase para empezar ahí.');
   }catch(err){say('No pude abrir el archivo. Prueba con otro o revisa que no tenga contraseña.')}
 }
@@ -116,6 +169,8 @@ function go(n,start){
   if(start||playing){playing=true;$('play').textContent='Pausa';speak()}else mark();
 }
 $('play').onclick=()=>{if(!parts.length)return say('Primero abre un documento.');playing?stop():go(i,true)};
+$('chap').onclick=()=>$('toc').showModal();
+$('close').onclick=()=>$('toc').close();
 $('prev').onclick=()=>go(i-1);
 $('next').onclick=()=>go(i+1);
 $('rate').oninput=()=>$('rv').textContent=(+$('rate').value).toFixed(1);
