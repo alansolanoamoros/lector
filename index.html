@@ -12,7 +12,7 @@
 :root{--bg:#f7f5ef;--card:#fff;--ink:#1d2330;--mut:#666d7a;--ac:#1f5fbf;--hl:#dbe8ff}
 @media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d2129;--ink:#eceef2;--mut:#9aa1ad;--ac:#7fb0ff;--hl:#263a5e}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
-main{max-width:640px;margin:auto;padding:16px 16px 230px}
+main{max-width:640px;margin:auto;padding:16px 16px 260px}
 .awake{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--mut)}.awake input{width:22px;height:22px;accent-color:var(--ac)}
 h1{font-size:22px;margin:4px 0 12px}
 .open{display:block;background:var(--ac);color:var(--bg);text-align:center;padding:14px;border-radius:12px;font-weight:600}
@@ -36,37 +36,59 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 .pagos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pagos button{font-size:20px}
 .mensual{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.monto{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:600}.monto input{width:5.5em;min-height:56px;font:inherit;padding:0 8px;border:1px solid var(--mut);border-radius:10px;background:var(--bg);color:var(--ink)}.pagoMes{min-height:56px;font-weight:600;flex:1}.pagos button{min-height:56px;font-weight:600}
 
+.top{display:flex;align-items:center;gap:8px;margin:4px 0 12px}.top h1{flex:1;margin:0}
+#menuBtn{flex:0 0 52px;font-size:26px;line-height:1;padding:0}
+.speed{max-width:640px;margin:0 auto 8px}.speed label{display:block;font-size:15px;color:var(--mut)}.speed input{width:100%;min-height:36px;accent-color:var(--ac)}
+.firma{text-align:center;font-size:12px;color:var(--mut);opacity:.75;margin:2px 0 0}
+#menu h1{margin-top:0}#menu h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:16px 0 4px}#menu button{width:100%;margin:6px 0}#menu select{flex:1}
+.menuSleep{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px;color:var(--mut)}
+#drop{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#1f5fbfcc;color:#fff;font-size:24px;font-weight:700;text-align:center;padding:24px;pointer-events:none}#drop[hidden]{display:none}
+button,select,.open,input[type=checkbox]{cursor:pointer;transition:transform .08s ease,filter .15s,box-shadow .15s,background-color .15s}
+button:hover:not(:disabled),select:hover{background-color:var(--hl);box-shadow:0 2px 8px #0002}
+#play:hover,.open:hover,#gStart:hover,#gKeep:hover{filter:brightness(1.1);box-shadow:0 2px 10px #0003}
+button:active:not(:disabled),.open:active{transform:scale(.95);filter:brightness(.9);box-shadow:none}
+button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visible+#status{outline:3px solid var(--ac);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){button,select,.open{transition:none}button:active:not(:disabled),.open:active{transform:none}}
 #list button,#close{display:block;width:100%;margin-bottom:8px;padding:8px 12px;text-align:left}#close{text-align:center}
 </style>
 </head>
 <body>
 <main>
-<h1>Lector en voz alta</h1>
+<header class="top"><h1>Lector en voz alta</h1><button id="menuBtn" aria-label="Menú" aria-haspopup="dialog" aria-controls="menu">☰</button></header>
 <label class="open" for="file">Abrir PDF o Word</label>
 <input type="file" id="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
 <p id="status" role="status">Elige un documento. Se procesa en tu celular.</p>
-<div class="share"><button id="share">Compartir con un amigo</button><button id="li">Compartir en LinkedIn</button></div>
-<label class="awake"><input type="checkbox" id="awake"> Mantener la pantalla encendida mientras escucho</label>
-<label class="awake sleep" for="sleep">Temporizador para dormir <select id="sleep" aria-label="Temporizador para dormir"><option value="0">Sin temporizador</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">60 minutos</option></select></label>
 <p id="sleepInfo" style="font-size:14px;color:var(--mut);margin:0 0 8px" aria-live="polite"></p>
-<div class="share"><button id="test">Probar la voz</button></div>
-<label class="awake guide"><input type="checkbox" id="guideBtn" role="switch"> Guía por voz (avisos hablados para personas que no ven)</label>
-<button id="causaBtn" class="causa">Apoya la causa</button>
-<p id="vhelp" style="font-size:14px;color:var(--mut)">Para cambiar entre voz de hombre y de mujer, entra en los Ajustes del celular, busca "Texto a voz", abre los ajustes del motor de Google, elige el idioma y escoge otra voz. La app usará esa voz.</p>
 <div id="doc"></div>
 </main>
 <footer>
 <div class="row"><button id="prev" aria-label="Atrás, retrocede una frase">Atrás</button><button id="play">Escuchar</button><button id="next" aria-label="Adelante, avanza una frase">Adelante</button></div>
-<div class="row"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" aria-label="Velocidad de lectura" min="0.6" max="2" step="0.1" value="1"><select id="lang" aria-label="Idioma del documento"><option value="auto">Idioma automático</option><option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option><option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option></select></div>
-<div class="row"><button id="chap" disabled>Capítulos</button><select id="pitch" aria-label="Estilo de voz" hidden><option value="1|1" selected>Voz normal</option></select><select id="voice" aria-label="Voz"></select></div>
+<div class="speed"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" aria-label="Velocidad de lectura" min="0.6" max="2" step="0.1" value="1"></div>
+<div class="row"><button id="chap" disabled>Capítulos</button><select id="pitch" aria-label="Estilo de voz" hidden><option value="1|1" selected>Voz normal</option></select><select id="voice" aria-label="Voz de lectura"></select></div>
+<p class="firma">Creado por Alan y Matías Solano</p>
 </footer>
+<div id="drop" hidden>Suelta aquí tu PDF o Word</div>
+<dialog id="menu" aria-labelledby="mTit">
+<h1 id="mTit" tabindex="-1">Menú</h1>
+<h2>Lectura</h2>
+<label class="menuSleep" for="sleep">Temporizador para dormir <select id="sleep" aria-label="Temporizador para dormir"><option value="0">Sin temporizador</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">60 minutos</option></select></label>
+<button id="test">Probar la voz</button>
+<p id="vhelp" style="font-size:14px;color:var(--mut);margin:0 0 6px">Para cambiar entre voz de hombre y de mujer, entra en los Ajustes del celular, busca "Texto a voz", abre los ajustes del motor de Google, elige el idioma y escoge otra voz. La app usará esa voz.</p>
+<label class="awake guide"><input type="checkbox" id="guideBtn" role="switch"> Guía por voz (avisos hablados para personas que no ven)</label>
+<label class="awake"><input type="checkbox" id="awake" role="switch"> Mantener la pantalla encendida mientras escucho</label>
+<h2>Comunidad</h2>
+<button id="share">Compartir con un amigo</button>
+<button id="li">Compartir en LinkedIn</button>
+<button id="causaBtn" class="causa">Apoya la causa</button>
+<button id="mClose">Cerrar</button>
+</dialog>
 <div id="guia" role="dialog" aria-modal="true" aria-labelledby="gTit" hidden>
 <img src="icon-192.png" alt="" width="96" height="96" style="align-self:center;border-radius:22px">
 <h2 id="gTit">Lector en voz alta</h2>
 <p id="gSub" style="text-align:center;color:var(--mut)">Tus lecturas, en voz alta</p>
 <button id="gStart" class="big">Toca en cualquier parte para empezar</button>
 <div id="gChoice" hidden>
-<p>Si ves bien la pantalla, puedes desactivar la guía por voz. Siempre puedes volver a activarla con el botón Guía por voz.</p>
+<p>Si ves bien la pantalla, puedes desactivar la guía por voz. Siempre puedes volver a activarla en el Menú, arriba a la derecha, con el interruptor Guía por voz.</p>
 <button id="gKeep" class="big">Seguir con la guía por voz</button>
 <button id="gOff" class="big" style="margin-top:12px">Desactivar la guía, veo bien la pantalla</button>
 </div>
@@ -120,20 +142,29 @@ function detectLang(list){
   for(const [k,w] of Object.entries(WORDS)){const set=new Set(w.split(' '));const n=words.filter(x=>set.has(x)).length;if(n>top){top=n;best=k}}
   return best;
 }
-const curLang=()=>{const v=$('lang').value;return v==='auto'?detected:v};
+// Un solo selector de voz. "Automática" usa la voz preferida del idioma detectado en el documento.
+const vLang=v=>v.lang.toLowerCase().split(/[-_]/)[0];
+function curVoice(){
+  const n=$('voice').value,v=n&&voices.find(x=>x.name===n);if(v)return v;
+  const L=detected,p=store('voz:'+L)||(L==='es'?store('voz'):null);
+  return voices.find(x=>x.name===p)||voices.find(x=>vLang(x)===L)||null;
+}
+const curLang=()=>{const v=curVoice(),l=v&&vLang(v);return l&&LANGS[l]?l:detected};
 function loadVoices(){
   if(!synth)return;
-  const L=curLang();
   const all=synth.getVoices();
-  voices=all.filter(v=>v.lang.toLowerCase().startsWith(L));
-  const missing=!voices.length&&all.length;
+  voices=all.filter(v=>LANGS[vLang(v)]);
   if(!voices.length)voices=all.slice();
-  const pick=$('voice').value&&voices.some(v=>v.name===$('voice').value)?$('voice').value:(store('voz:'+L)||(L==='es'?store('voz'):null));
+  const cur=$('voice').value;
   const REG={es:'España',mx:'México',us:'Estados Unidos',ar:'Argentina',co:'Colombia',pe:'Perú',cl:'Chile',gb:'Reino Unido',au:'Australia',in:'India',br:'Brasil',pt:'Portugal',fr:'Francia',ca:'Canadá',it:'Italia',de:'Alemania'};
   const nice=v=>{const [l,r]=v.lang.toLowerCase().split(/[-_]/);const lang=(LANGS[l]||[v.lang])[0];return lang+(r&&REG[r]?' de '+REG[r]:'')+(v.localService===false?' (en línea)':'')};
-  $('voice').replaceChildren(...voices.map(v=>new Option(nice(v),v.name)));
-  if(voices.some(v=>v.name===pick))$('voice').value=pick;
-  if(missing&&parts.length)say('Tu celular no tiene una voz en '+LANGS[L][0].toLowerCase()+'. Para instalarla, busca "Texto a voz" en los Ajustes del celular, entra al motor de Google y descarga los datos de voz de ese idioma.');
+  const order=[detected,...Object.keys(LANGS).filter(k=>k!==detected)];
+  const groups=order.map(k=>{const vs=voices.filter(v=>vLang(v)===k);if(!vs.length)return null;const g=document.createElement('optgroup');g.label=LANGS[k][0];g.append(...vs.map(v=>new Option(nice(v),v.name)));return g}).filter(Boolean);
+  const rest=voices.filter(v=>!LANGS[vLang(v)]);
+  if(rest.length){const g=document.createElement('optgroup');g.label='Otras';g.append(...rest.map(v=>new Option(nice(v),v.name)));groups.push(g)}
+  $('voice').replaceChildren(new Option('Voz automática ('+LANGS[detected][0]+')',''),...groups);
+  $('voice').value=cur&&voices.some(v=>v.name===cur)?cur:'';
+  if(all.length&&parts.length&&!voices.some(v=>vLang(v)===detected))say('Tu celular no tiene una voz en '+LANGS[detected][0].toLowerCase()+'. Para instalarla, busca "Texto a voz" en los Ajustes del celular, entra al motor de Google y descarga los datos de voz de ese idioma.');
 }
 if(synth){loadVoices();synth.onvoiceschanged=loadVoices}else say('Este navegador no puede leer en voz alta. Abre la página en Chrome o Safari.');
 
@@ -210,7 +241,7 @@ async function openFile(f,resumed){
     parts=paras.flatMap(p=>p.s);
     if(!parts.length)return say('No encontré texto. Puede ser un PDF escaneado como imagen.');
     key='pos:'+f.name+':'+f.size; i=Math.min(+store(key)||0,parts.length-1);
-    detected=detectLang(parts); $('lang').value=store('lang:'+key)||'auto'; $('lang').options[0].text='Idioma automático ('+LANGS[detected][0]+')'; $('voice').value=''; loadVoices();
+    detected=detectLang(parts); $('voice').value=store('vozdoc:'+key)||''; loadVoices();
     spans=[];heads=[];docName=f.name.replace(/\.(pdf|docx)$/i,'');
     for(const p of paras){
       const el=document.createElement(p.h?'h2':'p');
@@ -235,7 +266,7 @@ function speak(){
   if(sleepEnd&&Date.now()>=sleepEnd){sleepDone();return}
   const mine=++run; synth.cancel(); mark();
   const u=new SpeechSynthesisUtterance(parts[i]);
-  const v=voices.find(v=>v.name===$('voice').value);
+  const v=curVoice();
   if(v){u.voice=v;u.lang=v.lang}else u.lang=LANGS[curLang()][1];
   applyStyle(u);meta();
   u.onend=()=>{if(mine!==run)return;if(i<parts.length-1){i++;speak()}else{stop();i=0;mark()}};
@@ -262,16 +293,15 @@ $('test').onclick=()=>{
   if(!synth)return;
   if(playing)stop();
   synth.cancel();
-  const L=curLang(),u=new SpeechSynthesisUtterance(SAMPLE[L]);
-  const v=voices.find(v=>v.name===$('voice').value);
+  const L=curLang(),u=new SpeechSynthesisUtterance(SAMPLE[L]||SAMPLE.es);
+  const v=curVoice();
   if(v){u.voice=v;u.lang=v.lang}else u.lang=LANGS[L][1];
   applyStyle(u);synth.speak(u);
 };
 $('pitch').onchange=()=>{store('tono',$('pitch').value);if(playing)speak()};
 $('rate').oninput=()=>$('rv').textContent=(+$('rate').value).toFixed(1);
 $('rate').onchange=()=>{if(playing)speak()};
-$('voice').onchange=()=>{store('voz:'+curLang(),$('voice').value);if(playing)speak()};
-$('lang').onchange=()=>{if(key)store('lang:'+key,$('lang').value);$('voice').value='';loadVoices();if(playing)speak()};
+$('voice').onchange=()=>{const n=$('voice').value,v=n&&voices.find(x=>x.name===n);if(v)store('voz:'+vLang(v),n);if(key)store('vozdoc:'+key,n);if(playing)speak()};
 
 // Uso en el auto. Un audio silencioso en bucle hace que Android trate la lectura como música,
 // con controles en la pantalla bloqueada, los audífonos y los botones del auto por Bluetooth.
@@ -365,9 +395,10 @@ function chime(){
     setTimeout(()=>a.close(),900)}catch(e){}
 }
 const WELCOME='Hola, bienvenido a Lector en voz alta. Esta app lee en voz alta tus archivos PDF y Word. '+
- 'Arriba está el botón Abrir PDF o Word. Abajo están los botones Atrás, Escuchar y Adelante; más abajo, la velocidad, el idioma, los capítulos y la voz. '+
+ 'Arriba está el botón Abrir PDF o Word, y a su derecha, el botón Menú. Abajo están los botones Atrás, Escuchar y Adelante; más abajo, la velocidad, los capítulos y la voz. '+
+ 'En el Menú están el temporizador, probar la voz, la guía por voz, compartir y Apoya la causa. '+
  'Cuando vuelvas, la app sigue donde te quedaste. Mientras esté activa la guía, te iré diciendo lo que pasa. '+
- 'Esta app es gratis y apoya la lectura de niños ciegos o con dificultades para leer; conoce la causa con el botón Apoya la causa. '+
+ 'Esta app es gratis y apoya la lectura de niños ciegos o con dificultades para leer; conoce la causa en el Menú, con el botón Apoya la causa. '+
  'En esta pantalla hay dos botones. El primero dice Seguir con la guía por voz. El segundo, más abajo, dice Desactivar la guía; úsalo si ves bien la pantalla.';
 function showGuide(open){
   $('guia').hidden=!open;
@@ -394,7 +425,19 @@ if(guideOn())$('gStart').focus();
 else{$('gStart').textContent='Toca para entrar';$('gStart').setAttribute('aria-label','Entrar');setTimeout(()=>{if(!guideOn()||!firstRun)showGuide(false)},1200)}
 
 // Pantalla Apoya la causa: los pagos se activarán con Google Play; por ahora solo avisan.
-$('causaBtn').onclick=()=>{$('pagoInfo').textContent='';$('causa').showModal();$('causa').scrollTop=0;$('cTit').focus();speakGuide('Apoya la causa. Aquí está quiénes somos, la causa y las opciones de apoyo.')};
+$('menuBtn').onclick=()=>{$('menu').showModal();$('menu').scrollTop=0;$('mTit').focus();speakGuide('Menú abierto.')};
+$('mClose').onclick=()=>$('menu').close();
+for(const id of ['share','li','test'])$(id).addEventListener('click',()=>$('menu').close());
+// Arrastrar y soltar un PDF o Word en la computadora
+let dragN=0;
+const isFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragenter',e=>{if(!isFiles(e))return;e.preventDefault();dragN++;$('drop').hidden=false});
+addEventListener('dragover',e=>{if(!isFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
+addEventListener('dragleave',e=>{if(!isFiles(e))return;if(--dragN<=0){dragN=0;$('drop').hidden=true}});
+addEventListener('drop',e=>{if(!isFiles(e))return;e.preventDefault();dragN=0;$('drop').hidden=true;const f=e.dataTransfer.files[0];if(f){if(playing)stop();openFile(f)}});
+// Para que el efecto de presionar se vea también en el celular
+document.addEventListener('touchstart',()=>{},{passive:true});
+$('causaBtn').onclick=()=>{$('menu').close();$('pagoInfo').textContent='';$('causa').showModal();$('causa').scrollTop=0;$('cTit').focus();speakGuide('Apoya la causa. Aquí está quiénes somos, la causa y las opciones de apoyo.')};
 $('cClose').onclick=()=>$('causa').close();
 document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{const t='Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer apoyar.';$('pagoInfo').textContent=t;speakGuide(t)});
 $('pagoMes').onclick=()=>{const v=parseFloat(String($('montoMes').value).replace(',','.'));let t;if(!(v>=2))t='El mínimo es $2 al mes.';else t='Gracias. El apoyo mensual de $'+v+' estará disponible pronto, cuando la app esté en Google Play.';$('pagoInfo').textContent=t;speakGuide(t.replace('$2','2 dólares').replace('$'+v,v+' dólares'))};
