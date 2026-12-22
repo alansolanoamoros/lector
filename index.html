@@ -43,7 +43,7 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 </main>
 <footer>
 <div class="row"><button id="prev">Atrás</button><button id="play">Escuchar</button><button id="next">Adelante</button></div>
-<div class="row"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" min="0.6" max="2" step="0.1" value="1"></div>
+<div class="row"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" min="0.6" max="2" step="0.1" value="1"><select id="lang" aria-label="Idioma del documento"><option value="auto">Idioma automático</option><option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option><option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option></select></div>
 <div class="row"><button id="chap" disabled>Capítulos</button><select id="pitch" aria-label="Tono de voz"><option value="0.7">Voz gruesa</option><option value="1" selected>Tono normal</option><option value="1.4">Voz delgada</option></select><select id="voice" aria-label="Voz"></select></div>
 </footer>
 <dialog id="toc"><h1>Capítulos</h1><div id="list"></div><button id="close">Cerrar</button></dialog>
@@ -52,16 +52,37 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
 const $=id=>document.getElementById(id), synth=window.speechSynthesis;
-let parts=[],spans=[],i=0,playing=false,run=0,key='',voices=[],loadId=0,docName='',heads=[];
+let parts=[],spans=[],i=0,playing=false,run=0,key='',voices=[],loadId=0,docName='',heads=[],detected='es';
 const say=t=>$('status').textContent=t;
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 
+// Idioma de lectura. Se detecta del documento y se puede cambiar; se recuerda por documento.
+const LANGS={es:['Español','es-ES'],en:['Inglés','en-US'],pt:['Portugués','pt-BR'],fr:['Francés','fr-FR'],it:['Italiano','it-IT'],de:['Alemán','de-DE']};
+const WORDS={
+  es:'el la de que y los las en por para una con del se no es al lo como más pero sus le ya',
+  en:'the and of to is in that for with on are was this be it as by from have not',
+  pt:'não que de o os as em para com uma do da dos das é ao se mais como foi pelo',
+  fr:'le les des et est que une du pour dans avec pas sur au ce qui sont aux par',
+  it:'il di che la per una con del della non sono gli nel alla anche come più dei',
+  de:'der die das und ist nicht mit ein eine zu den von im auf für sich dem auch'};
+function detectLang(list){
+  const words=list.slice(0,300).join(' ').toLowerCase().match(/\p{L}+/gu)||[];
+  let best='es',top=0;
+  for(const [k,w] of Object.entries(WORDS)){const set=new Set(w.split(' '));const n=words.filter(x=>set.has(x)).length;if(n>top){top=n;best=k}}
+  return best;
+}
+const curLang=()=>{const v=$('lang').value;return v==='auto'?detected:v};
 function loadVoices(){
   if(!synth)return;
-  const keep=$('voice').value||store('voz');
-  voices=synth.getVoices().slice().sort((a,b)=>b.lang.startsWith('es')-a.lang.startsWith('es'));
+  const L=curLang();
+  const all=synth.getVoices();
+  voices=all.filter(v=>v.lang.toLowerCase().startsWith(L));
+  const missing=!voices.length&&all.length;
+  if(!voices.length)voices=all.slice();
+  const pick=$('voice').value&&voices.some(v=>v.name===$('voice').value)?$('voice').value:(store('voz:'+L)||(L==='es'?store('voz'):null));
   $('voice').replaceChildren(...voices.map(v=>new Option(v.name+' ('+v.lang+')',v.name)));
-  if(voices.some(v=>v.name===keep))$('voice').value=keep;
+  if(voices.some(v=>v.name===pick))$('voice').value=pick;
+  if(missing&&parts.length)say('Tu celular no tiene una voz en '+LANGS[L][0].toLowerCase()+'. Para instalarla, busca "Texto a voz" en los Ajustes del celular, entra al motor de Google y descarga los datos de voz de ese idioma.');
 }
 if(synth){loadVoices();synth.onvoiceschanged=loadVoices}else say('Este navegador no puede leer en voz alta. Abre la página en Chrome o Safari.');
 
@@ -138,6 +159,7 @@ async function openFile(f,resumed){
     parts=paras.flatMap(p=>p.s);
     if(!parts.length)return say('No encontré texto. Puede ser un PDF escaneado como imagen.');
     key='pos:'+f.name+':'+f.size; i=Math.min(+store(key)||0,parts.length-1);
+    detected=detectLang(parts); $('lang').value=store('lang:'+key)||'auto'; $('lang').options[0].text='Idioma automático ('+LANGS[detected][0]+')'; $('voice').value=''; loadVoices();
     spans=[];heads=[];docName=f.name.replace(/\.(pdf|docx)$/i,'');
     for(const p of paras){
       const el=document.createElement(p.h?'h2':'p');
@@ -162,7 +184,7 @@ function speak(){
   const mine=++run; synth.cancel(); mark();
   const u=new SpeechSynthesisUtterance(parts[i]);
   const v=voices.find(v=>v.name===$('voice').value);
-  if(v){u.voice=v;u.lang=v.lang}else u.lang='es-ES';
+  if(v){u.voice=v;u.lang=v.lang}else u.lang=LANGS[curLang()][1];
   u.rate=+$('rate').value;u.pitch=+$('pitch').value;meta();
   u.onend=()=>{if(mine!==run)return;if(i<parts.length-1){i++;speak()}else{stop();i=0;mark()}};
   u.onerror=()=>{if(mine!==run)return;stop();say('No pude usar la voz. Abre la página en Chrome o Safari y revisa el volumen.')};
@@ -183,7 +205,8 @@ $('pitch').value=store('tono')||'1';
 $('pitch').onchange=()=>{store('tono',$('pitch').value);if(playing)speak()};
 $('rate').oninput=()=>$('rv').textContent=(+$('rate').value).toFixed(1);
 $('rate').onchange=()=>{if(playing)speak()};
-$('voice').onchange=()=>{store('voz',$('voice').value);if(playing)speak()};
+$('voice').onchange=()=>{store('voz:'+curLang(),$('voice').value);if(playing)speak()};
+$('lang').onchange=()=>{if(key)store('lang:'+key,$('lang').value);$('voice').value='';loadVoices();if(playing)speak()};
 
 // Uso en el auto. Un audio silencioso en bucle hace que Android trate la lectura como música,
 // con controles en la pantalla bloqueada, los audífonos y los botones del auto por Bluetooth.
