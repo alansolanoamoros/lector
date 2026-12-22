@@ -6,11 +6,14 @@
 <title>Lector en voz alta</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5fbf">
+<script>try{const t=localStorage.getItem('tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Lector en voz alta para el celular. Abre un archivo PDF o Word (.docx) y lo lee con la voz del teléfono, con pausa, velocidad, elección de voz y resaltado de la frase. Es un lector de documentos o texto a voz.">
 <style>
 :root{--bg:#f7f5ef;--card:#fff;--ink:#1d2330;--mut:#666d7a;--ac:#1f5fbf;--hl:#dbe8ff}
 @media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d2129;--ink:#eceef2;--mut:#9aa1ad;--ac:#7fb0ff;--hl:#263a5e}}
+:root[data-theme=light]{--bg:#f7f5ef;--card:#fff;--ink:#1d2330;--mut:#666d7a;--ac:#1f5fbf;--hl:#dbe8ff;color-scheme:light}
+:root[data-theme=dark]{--bg:#14171d;--card:#1d2129;--ink:#eceef2;--mut:#9aa1ad;--ac:#7fb0ff;--hl:#263a5e;color-scheme:dark}
 [hidden]{display:none!important}html,body{overscroll-behavior-y:none}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
 main{max-width:640px;margin:auto;padding:76px 16px 260px}
 .awake{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--mut)}.awake input{width:22px;height:22px;accent-color:var(--ac)}
@@ -33,6 +36,16 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 .big{display:block;width:100%;min-height:72px;font-size:21px;font-weight:700;border-radius:14px}#gStart{min-height:45vh;background:var(--ac);color:var(--bg);border:0;font-size:26px}#gKeep{background:var(--ac);color:var(--bg);border:0}
 html.noscroll,html.noscroll body{overflow:hidden}dialog{overscroll-behavior:contain}
 .prog{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto 8px;font-size:14px;color:var(--mut)}.prog .bar{flex:1;height:8px;border-radius:4px;background:var(--hl);overflow:hidden}.prog .bar span{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}#ptxt{min-width:5.5em;text-align:right;font-weight:600;color:var(--ink)}
+#homeBtn,#themeBtn{flex:0 0 52px;font-size:22px;padding:0}
+.resume{display:block;width:100%;text-align:left;padding:14px 16px;margin:0 0 12px;background:var(--ac);color:var(--bg);border:0;border-radius:14px}.resume:hover:not(:disabled){background:var(--ac);filter:brightness(1.1)}
+.rTit{display:block;font-size:14px;opacity:.9}#resumeName{display:block;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rBar{display:block;height:6px;border-radius:3px;margin:8px 0 4px;overflow:hidden;background:color-mix(in srgb,var(--bg) 35%,transparent)}#resumeFill{display:block;height:100%;width:0;background:var(--bg)}#resumePct{font-size:14px}
+.libTit{font-size:17px;margin:18px 0 8px}#libEmpty{font-size:15px;color:var(--mut);margin:0 0 8px}
+#lib{list-style:none;padding:0;margin:0 0 12px}#lib li{display:flex;gap:8px;margin-bottom:8px}
+.libItem{flex:1;text-align:left;padding:8px 12px}.libName{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.libMeta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}.libBar{flex:1;height:5px;border-radius:3px;background:var(--hl);overflow:hidden}.libBar span{display:block;height:100%;background:var(--ac)}
+.libDel{flex:0 0 auto;padding:0 12px;font-size:14px}
+.strip{display:block;width:100%;text-align:left;font-size:14px;padding:10px 14px;margin:12px 0 0;background:var(--card);border:1px dashed var(--ac);border-radius:12px}
 .dHead{display:flex;align-items:center;gap:10px;margin:0 0 8px}.dHead h1{margin:0;flex:1}.back{flex:0 0 48px;font-size:24px;line-height:1;padding:0}#causa h1{margin-top:0}#causa h2{font-size:19px;margin:18px 0 6px}#causa p{margin:0 0 8px}
 .causa{width:100%;min-height:56px;font-weight:700;margin:6px 0;background:var(--card);border:2px solid var(--ac);color:var(--ac)}
 .pagos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pagos button{font-size:20px}
@@ -56,14 +69,21 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 </head>
 <body>
 <main>
-<header class="top"><h1>Lector en voz alta</h1><button id="menuBtn" aria-label="Menú" aria-haspopup="dialog" aria-controls="menu">☰</button></header>
+<header class="top"><button id="homeBtn" aria-label="Volver al inicio" hidden>←</button><h1>Lector en voz alta</h1><button id="themeBtn" aria-label="Cambiar a pantalla oscura">☾</button><button id="menuBtn" aria-label="Menú" aria-haspopup="dialog" aria-controls="menu">☰</button></header>
+<section id="home" aria-label="Inicio">
+<button id="resumeBtn" class="resume" hidden><span class="rTit">Seguir escuchando</span><span id="resumeName"></span><span class="rBar"><span id="resumeFill"></span></span><span id="resumePct"></span></button>
 <label class="open" for="file">Abrir PDF o Word</label>
+<h2 class="libTit">Mi biblioteca</h2>
+<p id="libEmpty">Aquí aparecerán los documentos que abras, con cuánto llevas de cada uno.</p>
+<ul id="lib"></ul>
+<button id="causaStrip" class="strip">Apoya la causa: niños ciegos o con dificultades para leer. Aún no hay aportes, porque la app está en pruebas. Toca para conocerla.</button>
+</section>
 <input type="file" id="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
 <p id="status" role="status">Elige un documento. Se procesa en tu celular.</p>
 <p id="sleepInfo" style="font-size:14px;color:var(--mut);margin:0 0 8px" aria-live="polite"></p>
-<div id="doc"></div>
+<section id="reader" aria-label="Lectura" hidden><div id="doc"></div></section>
 </main>
-<footer>
+<footer hidden>
 <div class="prog" id="prog" role="progressbar" aria-label="Avance de la lectura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="bar"><span id="pbar"></span></div><span id="ptxt">0 % leído</span></div>
 <div class="row"><button id="prev" aria-label="Atrás, retrocede una frase">Atrás</button><button id="play">Escuchar</button><button id="next" aria-label="Adelante, avanza una frase">Adelante</button></div>
 <div class="speed"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" aria-label="Velocidad de lectura" min="0.6" max="2" step="0.1" value="1"></div>
@@ -255,8 +275,9 @@ async function openFile(f,resumed){
     $('chap').disabled=!heads.length;
     mark();
     meta();
+    curId=f.name+':'+f.size;addToLib(f,curId);showReader();progress();
     if(resumed)say('Seguimos con '+f.name+' donde te quedaste. Toca Escuchar.');
-    else{say(f.name+'. Toca Escuchar o una frase para empezar ahí.');saveLast(f)}
+    else say(f.name+'. Toca Escuchar o una frase para empezar ahí.');
   }catch(err){say('No pude abrir el archivo. Prueba con otro o revisa que no tenga contraseña.')}
 }
 $('file').onchange=async e=>{await openFile(e.target.files[0]);e.target.value=''};
@@ -271,6 +292,7 @@ function progress(){
   const p=Math.round((i+1)/parts.length*100);
   $('prog').hidden=false;$('pbar').style.width=p+'%';$('ptxt').textContent=p+' % leído';
   $('prog').setAttribute('aria-valuenow',p);$('prog').setAttribute('aria-valuetext',p+' por ciento leído');
+  if(curId)libPct(curId,p);
 }
 // En Android la pausa nativa falla, por eso se cancela y se retoma desde la frase actual
 function speak(){
@@ -299,7 +321,7 @@ function openDlg(d,head,from){
 }
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))document.documentElement.classList.remove('noscroll');if(d.dataset.swap){delete d.dataset.swap;return}if(history.state&&history.state.dlg===d.id)history.back()}));
 document.querySelectorAll('dialog .back').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-addEventListener('popstate',()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
+addEventListener('popstate',()=>{const o=document.querySelectorAll('dialog[open]');if(o.length){o.forEach(d=>d.close());return}if(!(history.state&&history.state.view==='reader')&&!$('reader').hidden)showHome()});
 $('chap').onclick=()=>openDlg($('toc'),$('tTit'));
 $('close').onclick=()=>$('toc').close();
 $('prev').onclick=()=>go(i-1);
@@ -385,7 +407,7 @@ $('li').onclick=()=>window.open('https://www.linkedin.com/sharing/share-offsite/
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
 // Archivo recibido desde el botón Compartir de Android
-if(!new URLSearchParams(location.search).has('shared'))loadLast();
+if(!new URLSearchParams(location.search).has('shared'))setTimeout(initLib);else setTimeout(renderHome);
 if(new URLSearchParams(location.search).has('shared'))(async()=>{
   const c=await caches.open('lector-share'), r=await c.match('shared-file');
   if(!r)return;
@@ -415,7 +437,7 @@ function chime(){
     setTimeout(()=>a.close(),900)}catch(e){}
 }
 const WELCOME='Hola, bienvenido a Lector en voz alta. Esta app lee en voz alta tus archivos PDF y Word. '+
- 'Arriba está el botón Abrir PDF o Word, y a su derecha, el botón Menú. Abajo están los botones Atrás, Escuchar y Adelante; más abajo, la velocidad, los capítulos y la voz. '+
+ 'En el inicio están el botón Seguir escuchando, el botón Abrir PDF o Word y tu biblioteca con los documentos que abriste. Arriba a la derecha están el cambio de pantalla clara u oscura y el botón Menú. Cuando lees, abajo están los botones Atrás, Escuchar y Adelante; más abajo, la velocidad, los capítulos y la voz; y arriba a la izquierda, la flecha para volver al inicio. '+
  'En el Menú están el temporizador, probar la voz, la guía por voz, compartir y Apoya la causa. '+
  'Cuando vuelvas, la app sigue donde te quedaste. Mientras esté activa la guía, te iré diciendo lo que pasa. '+
  'Esta app es gratis y apoya la lectura de niños ciegos o con dificultades para leer; conoce la causa en el Menú, con el botón Apoya la causa. '+
@@ -460,6 +482,72 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 // El texto nunca queda tapado por la barra de abajo, mida lo que mida en cada celular
 function fitFooter(){const m=document.querySelector('main');m.style.paddingBottom=(document.querySelector('footer').offsetHeight+24)+'px';m.style.paddingTop=(document.querySelector('.top').offsetHeight+12)+'px'}
 fitFooter();addEventListener('resize',fitFooter);if(window.ResizeObserver){const ro=new ResizeObserver(fitFooter);ro.observe(document.querySelector('footer'));ro.observe(document.querySelector('.top'))}
+// Inicio: seguir escuchando, biblioteca con avance y franja de la causa
+let curId='';
+const libGet=()=>{try{return JSON.parse(localStorage.getItem('biblio')||'[]')}catch(e){return[]}};
+const libSet=l=>store('biblio',JSON.stringify(l));
+const libKey=id=>new URL('biblio/'+encodeURIComponent(id),location.href).href;
+async function addToLib(f,id){
+  const all=libGet(),old=all.find(x=>x.id===id),l=all.filter(x=>x.id!==id);
+  l.unshift({id,name:f.name,pct:old?old.pct:0,at:Date.now()});
+  const drop=l.splice(20);libSet(l);
+  try{const c=await caches.open('lector-biblio');for(const x of drop)await c.delete(libKey(x.id));
+    if(!await c.match(libKey(id)))await c.put(libKey(id),new Response(f,{headers:{'content-type':f.type||'application/octet-stream','x-name':encodeURIComponent(f.name)}}))}catch(e){}
+  renderHome();
+}
+function libPct(id,p){const l=libGet(),x=l.find(x=>x.id===id);if(x&&x.pct!==p){x.pct=p;x.at=Date.now();libSet(l)}}
+async function openLib(id){
+  try{const r=await (await caches.open('lector-biblio')).match(libKey(id));
+    if(!r){say('Ya no tengo guardado ese documento. Ábrelo de nuevo con Abrir PDF o Word.');return}
+    await openFile(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}),true)}catch(e){say('No pude abrir ese documento.')}
+}
+async function delLib(id){
+  const x=libGet().find(x=>x.id===id);if(!x||!confirm('¿Quitar "'+x.name+'" de tu biblioteca? El archivo original sigue en tu celular.'))return;
+  libSet(libGet().filter(y=>y.id!==id));try{await (await caches.open('lector-biblio')).delete(libKey(id))}catch(e){}
+  renderHome();say('Quitado de tu biblioteca.');
+}
+const fecha=t=>new Date(t).toLocaleDateString('es',{day:'numeric',month:'short'});
+const sinExt=n=>n.replace(/\.(pdf|docx)$/i,'');
+function renderHome(){
+  const l=libGet(),first=l[0];
+  $('resumeBtn').hidden=!first;
+  if(first){$('resumeName').textContent=sinExt(first.name);$('resumeFill').style.width=(first.pct||0)+'%';$('resumePct').textContent=(first.pct||0)+' % leído';
+    $('resumeBtn').setAttribute('aria-label','Seguir escuchando '+sinExt(first.name)+', '+(first.pct||0)+' por ciento leído')}
+  $('libEmpty').hidden=l.length>0;
+  $('lib').replaceChildren(...l.map(x=>{
+    const li=document.createElement('li'),b=document.createElement('button'),d=document.createElement('button');
+    b.className='libItem';b.setAttribute('aria-label',sinExt(x.name)+', '+(x.pct||0)+' por ciento leído');
+    b.innerHTML='<span class="libName"></span><span class="libMeta"><span class="libBar"><span></span></span><span class="libP"></span></span>';
+    b.querySelector('.libName').textContent=sinExt(x.name);b.querySelector('.libBar span').style.width=(x.pct||0)+'%';b.querySelector('.libP').textContent=(x.pct||0)+' % · '+fecha(x.at);
+    b.onclick=()=>openLib(x.id);
+    d.className='libDel';d.textContent='Quitar';d.setAttribute('aria-label','Quitar '+sinExt(x.name)+' de la biblioteca');d.onclick=()=>delLib(x.id);
+    li.append(b,d);return li}));
+  if($('reader').hidden)$('status').textContent=first?'Toca Seguir escuchando para continuar con '+sinExt(first.name)+', o abre otro documento.':'Elige un documento. Se procesa en tu celular.';
+}
+function showReader(){
+  if(!$('reader').hidden)return;
+  $('home').hidden=true;$('reader').hidden=false;document.querySelector('footer').hidden=false;$('homeBtn').hidden=false;
+  history.pushState({view:'reader'},'');fitFooter();
+}
+function showHome(){
+  if(playing)stop();
+  $('reader').hidden=true;document.querySelector('footer').hidden=true;$('homeBtn').hidden=true;$('home').hidden=false;
+  renderHome();fitFooter();scrollTo(0,0);speakGuide('Inicio. '+$('status').textContent);
+}
+$('homeBtn').onclick=()=>{if(history.state&&history.state.view==='reader')history.back();else showHome()};
+$('resumeBtn').onclick=()=>{const f=libGet()[0];if(f)openLib(f.id)};
+$('causaStrip').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'))};
+// El documento que estaba abierto antes de que existiera la biblioteca pasa a ella
+async function initLib(){
+  try{if(!libGet().length){const r=await (await caches.open('lector-ultimo')).match('ultimo');
+    if(r){const f=new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')});await addToLib(f,f.name+':'+f.size)}}}catch(e){}
+  renderHome();
+}
+// Pantalla clara u oscura, a gusto de cada lector
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function themeLabel(){const d=isDark();$('themeBtn').textContent=d?'☀':'☾';$('themeBtn').setAttribute('aria-label',d?'Cambiar a pantalla clara':'Cambiar a pantalla oscura')}
+$('themeBtn').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;store('tema',t);themeLabel();speakGuide(t==='dark'?'Pantalla oscura.':'Pantalla clara.')};
+themeLabel();matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',themeLabel);
 $('causaBtn').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'),$('menu'));speakGuide('Apoya la causa. Aquí está quiénes somos, la causa y las opciones de apoyo.')};
 $('cClose').onclick=()=>$('causa').close();
 document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{const t='Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer apoyar.';$('pagoInfo').textContent=t;speakGuide(t)});
