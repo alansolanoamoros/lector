@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lector en voz alta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f5fbf">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="Lector en voz alta para el celular. Abre un archivo PDF o Word (.docx) y lo lee con la voz del teléfono, con pausa, velocidad, elección de voz y resaltado de la frase. Es un lector de documentos o texto a voz.">
+<style>
+:root{--bg:#f7f5ef;--card:#fff;--ink:#1d2330;--mut:#666d7a;--ac:#1f5fbf;--hl:#dbe8ff}
+@media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d2129;--ink:#eceef2;--mut:#9aa1ad;--ac:#7fb0ff;--hl:#263a5e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px 16px 230px}
+h1{font-size:22px;margin:4px 0 12px}
+.open{display:block;background:var(--ac);color:var(--bg);text-align:center;padding:14px;border-radius:12px;font-weight:600}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#status{color:var(--mut);font-size:15px}
+#doc span{cursor:pointer;border-radius:4px}#doc span.on{background:var(--hl)}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);padding:10px 16px 16px;box-shadow:0 -2px 12px #0002}
+.row{display:flex;gap:8px;max-width:640px;margin:0 auto 8px;align-items:center}
+button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mut);border-radius:10px;min-height:48px;min-width:0}
+button{flex:1}#play{flex:2;background:var(--ac);color:var(--bg);border:0;font-weight:700}
+select{flex:1;font-size:15px}input[type=range]{flex:1;min-width:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Lector en voz alta</h1>
+<label class="open" for="file">Abrir PDF o Word</label>
+<input type="file" id="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+<p id="status" role="status">Elige un documento. Se procesa en tu celular.</p>
+<div id="doc"></div>
+</main>
+<footer>
+<div class="row"><button id="prev">Atrás</button><button id="play">Escuchar</button><button id="next">Adelante</button></div>
+<div class="row"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" min="0.6" max="2" step="0.1" value="1"></div>
+<div class="row"><select id="voice" aria-label="Voz"></select></div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), synth=window.speechSynthesis;
+let parts=[],spans=[],i=0,playing=false,run=0,key='',voices=[],loadId=0;
+const say=t=>$('status').textContent=t;
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+
+function loadVoices(){
+  if(!synth)return;
+  const keep=$('voice').value||store('voz');
+  voices=synth.getVoices().slice().sort((a,b)=>b.lang.startsWith('es')-a.lang.startsWith('es'));
+  $('voice').replaceChildren(...voices.map(v=>new Option(v.name+' ('+v.lang+')',v.name)));
+  if(voices.some(v=>v.name===keep))$('voice').value=keep;
+}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}else say('Este navegador no puede leer en voz alta. Abre la página en Chrome o Safari.');
+
+async function pdfText(buf){
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise, out=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    say('Leyendo página '+p+' de '+pdf.numPages);
+    const c=await (await pdf.getPage(p)).getTextContent();
+    out.push(c.items.map(x=>x.str+(x.hasEOL?'\n':'')).join('').replace(/-\n/g,'').replace(/([^.:!?])\n/g,'$1 '));
+  }
+  return out.join('\n');
+}
+function split(text){
+  const out=[];
+  for(const line of text.split(/\n+/)){
+    const clean=line.replace(/\s+/g,' ').trim(); if(!clean)continue;
+    for(let s of clean.split(/(?<=[.!?])\s+/)){
+      while(s.length>200){let c=s.lastIndexOf(' ',200);if(c<1)c=200;out.push(s.slice(0,c));s=s.slice(c).trim()}
+      if(s)out.push(s);
+    }
+  }
+  return out;
+}
+async function openFile(f){
+  if(!f)return;
+  stop(); const mine=++loadId; parts=[];spans=[];$('doc').replaceChildren(); say('Abriendo '+f.name);
+  try{
+    const buf=await f.arrayBuffer(); let text;
+    if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')text=await pdfText(buf);
+    else if(/\.docx$/i.test(f.name)||f.type.includes('wordprocessingml'))text=(await mammoth.extractRawText({arrayBuffer:buf})).value;
+    else return say('Solo abro PDF o Word .docx. Si es un .doc antiguo, guárdalo como .docx.');
+    if(mine!==loadId)return;
+    parts=split(text);
+    if(!parts.length)return say('No encontré texto. Puede ser un PDF escaneado como imagen.');
+    key='pos:'+f.name+':'+f.size; i=Math.min(+store(key)||0,parts.length-1);
+    spans=parts.map((t,n)=>{const s=document.createElement('span');s.textContent=t+' ';s.onclick=()=>go(n,true);return s});
+    $('doc').replaceChildren(...spans); mark();
+    say(f.name+'. Toca Escuchar o una frase para empezar ahí.');
+  }catch(err){say('No pude abrir el archivo. Prueba con otro o revisa que no tenga contraseña.')}
+}
+$('file').onchange=async e=>{await openFile(e.target.files[0]);e.target.value=''};
+function mark(){
+  spans.forEach((s,n)=>s.classList.toggle('on',n===i));
+  spans[i]?.scrollIntoView({block:'center'}); if(key)store(key,i);
+}
+// En Android la pausa nativa falla, por eso se cancela y se retoma desde la frase actual
+function speak(){
+  const mine=++run; synth.cancel(); mark();
+  const u=new SpeechSynthesisUtterance(parts[i]);
+  const v=voices.find(v=>v.name===$('voice').value);
+  if(v){u.voice=v;u.lang=v.lang}else u.lang='es-ES';
+  u.rate=+$('rate').value;
+  u.onend=()=>{if(mine!==run)return;if(i<parts.length-1){i++;speak()}else{stop();i=0;mark()}};
+  u.onerror=()=>{if(mine!==run)return;stop();say('No pude usar la voz. Abre la página en Chrome o Safari y revisa el volumen.')};
+  synth.speak(u);
+}
+function stop(){run++;playing=false;synth?.cancel();$('play').textContent='Escuchar'}
+function go(n,start){
+  if(!parts.length||!synth)return;
+  i=Math.max(0,Math.min(parts.length-1,n));
+  if(start||playing){playing=true;$('play').textContent='Pausa';speak()}else mark();
+}
+$('play').onclick=()=>{if(!parts.length)return say('Primero abre un documento.');playing?stop():go(i,true)};
+$('prev').onclick=()=>go(i-1);
+$('next').onclick=()=>go(i+1);
+$('rate').oninput=()=>$('rv').textContent=(+$('rate').value).toFixed(1);
+$('rate').onchange=()=>{if(playing)speak()};
+$('voice').onchange=()=>{store('voz',$('voice').value);if(playing)speak()};
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+// Archivo recibido desde el botón Compartir de Android
+if(new URLSearchParams(location.search).has('shared'))(async()=>{
+  const c=await caches.open('lector-share'), r=await c.match('shared-file');
+  if(!r)return;
+  await c.delete('shared-file');
+  history.replaceState(null,'','./');
+  await openFile(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}));
+})();
+</script>
+</body>
+</html>
