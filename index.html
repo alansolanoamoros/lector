@@ -25,6 +25,7 @@ button{flex:1}#play{flex:2;background:var(--ac);color:var(--bg);border:0;font-we
 select{flex:1;font-size:15px}input[type=range]{flex:1;min-width:0}
 #doc h2{font-size:21px;line-height:1.3;margin:34px 0 12px;padding-top:18px;border-top:3px solid var(--ac);color:var(--ac)}
 button:disabled{opacity:.45}
+.share{display:flex;gap:8px;margin:10px 0 4px}
 dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--ink);border:0;border-radius:14px;padding:16px}
 #list button,#close{display:block;width:100%;margin-bottom:8px;padding:8px 12px;text-align:left}#close{text-align:center}
 </style>
@@ -35,6 +36,7 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <label class="open" for="file">Abrir PDF o Word</label>
 <input type="file" id="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
 <p id="status" role="status">Elige un documento. Se procesa en tu celular.</p>
+<div class="share"><button id="share">Compartir con un amigo</button><button id="li">Compartir en LinkedIn</button></div>
 <div id="doc"></div>
 </main>
 <footer>
@@ -178,6 +180,15 @@ $('pitch').onchange=()=>{store('tono',$('pitch').value);if(playing)speak()};
 $('rate').oninput=()=>$('rv').textContent=(+$('rate').value).toFixed(1);
 $('rate').onchange=()=>{if(playing)speak()};
 $('voice').onchange=()=>{store('voz',$('voice').value);if(playing)speak()};
+
+// Compartir la app. Cuando esté en Google Play, cambiar APP_URL por el enlace de la tienda.
+const APP_URL=new URL('./',location.href).href;
+const SHARE_MSG='Uso Lector en voz alta para escuchar mis PDF y Word mientras manejo. Es gratis.';
+$('share').onclick=async()=>{
+  if(navigator.share){try{await navigator.share({title:'Lector en voz alta',text:SHARE_MSG,url:APP_URL})}catch(e){}return}
+  location.href='https://wa.me/?text='+encodeURIComponent(SHARE_MSG+' '+APP_URL);
+};
+$('li').onclick=()=>window.open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(APP_URL),'_blank','noopener');
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
 // Archivo recibido desde el botón Compartir de Android
