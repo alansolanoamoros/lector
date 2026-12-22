@@ -31,6 +31,9 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 #guia{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;max-width:640px;margin:auto}#guia[hidden]{display:none}
 #guia h2{font-size:26px;margin:0;text-align:center}#guia p{font-size:19px;margin:0}
 .big{display:block;width:100%;min-height:72px;font-size:21px;font-weight:700;border-radius:14px}#gStart{min-height:45vh;background:var(--ac);color:var(--bg);border:0;font-size:26px}#gKeep{background:var(--ac);color:var(--bg);border:0}
+#causa h1{margin-top:0}#causa h2{font-size:19px;margin:18px 0 6px}#causa p{margin:0 0 8px}
+.causa{width:100%;min-height:56px;font-weight:700;margin:6px 0;background:var(--card);border:2px solid var(--ac);color:var(--ac)}
+.pagos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}.pagos button{min-height:56px;font-weight:600}
 #guideBtn{width:100%;min-height:56px;font-weight:600;margin:6px 0}
 #list button,#close{display:block;width:100%;margin-bottom:8px;padding:8px 12px;text-align:left}#close{text-align:center}
 </style>
@@ -47,6 +50,7 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <p id="sleepInfo" style="font-size:14px;color:var(--mut);margin:0 0 8px" aria-live="polite"></p>
 <div class="share"><button id="test">Probar la voz</button></div>
 <button id="guideBtn" aria-pressed="true">Guía por voz: activada</button>
+<button id="causaBtn" class="causa">Apoya la causa</button>
 <p id="vhelp" style="font-size:14px;color:var(--mut)">Para cambiar entre voz de hombre y de mujer, entra en los Ajustes del celular, busca "Texto a voz", abre los ajustes del motor de Google, elige el idioma y escoge otra voz. La app usará esa voz.</p>
 <div id="doc"></div>
 </main>
@@ -66,6 +70,24 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <button id="gOff" class="big" style="margin-top:12px">Desactivar la guía, veo bien la pantalla</button>
 </div>
 </div>
+<dialog id="causa" aria-labelledby="cTit">
+<h1 id="cTit">Apoya la causa</h1>
+<h2>Quiénes somos</h2>
+<p>Lector en voz alta es un proyecto de Alan Solano, docente universitario en Lima, para que estudiantes, docentes y personas que se cansan de leer en pantalla puedan escuchar sus documentos.</p>
+<h2>La causa</h2>
+<p>Parte de lo que se recibe irá a instituciones peruanas que trabajan con niños ciegos o con dificultades para leer. Las instituciones aliadas se anunciarán cuando confirmen la alianza.</p>
+<h2>Cuánto se destina</h2>
+<p>El 20 % de lo que queda después de la comisión de Google. Si llegamos a la meta del primer año, sube al 30 % el año siguiente.</p>
+<h2>La app es gratis</h2>
+<p>Todas las funciones son gratis para siempre. Si puedes, apóyanos con un pago voluntario.</p>
+<div class="pagos" role="group" aria-label="Opciones de apoyo">
+<button class="pago">Pago único de 5 dólares</button><button class="pago">Pago único de 10 dólares</button><button class="pago">Pago único de 15 dólares</button>
+<button class="pago">Apoyo anual de 12 dólares</button><button class="pago">Apoyo mensual desde 2 dólares</button>
+</div>
+<p id="pagoInfo" role="status" style="color:var(--mut);margin-top:8px"></p>
+<button id="webBtn" style="width:100%;margin:8px 0">Conoce la causa en nuestra página web</button>
+<button id="cClose" style="width:100%">Cerrar</button>
+</dialog>
 <dialog id="toc"><h1>Capítulos</h1><div id="list"></div><button id="close">Cerrar</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
@@ -336,6 +358,7 @@ function chime(){
 const WELCOME='Hola, bienvenido a Lector en voz alta. Esta app lee en voz alta tus archivos PDF y Word. '+
  'Arriba está el botón Abrir PDF o Word. Abajo están los botones Atrás, Escuchar y Adelante; más abajo, la velocidad, el idioma, los capítulos y la voz. '+
  'Cuando vuelvas, la app sigue donde te quedaste. Mientras esté activa la guía, te iré diciendo lo que pasa. '+
+ 'Esta app es gratis y apoya la lectura de niños ciegos o con dificultades para leer; conoce la causa con el botón Apoya la causa. '+
  'En esta pantalla hay dos botones. El primero dice Seguir con la guía por voz. El segundo, más abajo, dice Desactivar la guía; úsalo si ves bien la pantalla.';
 function showGuide(open){
   $('guia').hidden=!open;
@@ -359,6 +382,12 @@ $('guia').onclick=e=>{if(e.target.closest('#gChoice'))return;if(!$('gStart').hid
 showGuide(true);
 if(guideOn())$('gStart').focus();
 else{$('gStart').textContent='Toca para entrar';$('gStart').setAttribute('aria-label','Entrar');setTimeout(()=>{if(!guideOn()||!firstRun)showGuide(false)},1200)}
+
+// Pantalla Apoya la causa: los pagos se activarán con Google Play; por ahora solo avisan.
+$('causaBtn').onclick=()=>{$('pagoInfo').textContent='';$('causa').showModal();speakGuide('Apoya la causa. Aquí está quiénes somos, la causa y las opciones de apoyo.')};
+$('cClose').onclick=()=>$('causa').close();
+document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{const t='Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer apoyar.';$('pagoInfo').textContent=t;speakGuide(t)});
+$('webBtn').onclick=()=>{const t='La página web estará disponible pronto.';$('pagoInfo').textContent=t;speakGuide(t)};
 </script>
 </body>
 </html>
