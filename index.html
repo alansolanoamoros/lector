@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lector en voz alta</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5fbf">
@@ -12,15 +12,15 @@
 :root{--bg:#f7f5ef;--card:#fff;--ink:#1d2330;--mut:#666d7a;--ac:#1f5fbf;--hl:#dbe8ff}
 @media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d2129;--ink:#eceef2;--mut:#9aa1ad;--ac:#7fb0ff;--hl:#263a5e}}
 [hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
-main{max-width:640px;margin:auto;padding:16px 16px 260px}
+main{max-width:640px;margin:auto;padding:0 16px 260px}
 .awake{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--mut)}.awake input{width:22px;height:22px;accent-color:var(--ac)}
 h1{font-size:22px;margin:4px 0 12px}
 .open{display:block;background:var(--ac);color:var(--bg);text-align:center;padding:14px;border-radius:12px;font-weight:600}
 #file{position:absolute;opacity:0;width:1px;height:1px}
 #status{color:var(--mut);font-size:15px}
-#doc span{cursor:pointer;border-radius:4px}#doc span.on{background:var(--hl)}
-footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);padding:10px 16px 16px;box-shadow:0 -2px 12px #0002}
-.row{display:flex;gap:8px;max-width:640px;margin:0 auto 8px;align-items:center}
+#doc span{cursor:pointer;border-radius:4px;scroll-margin-top:90px}#doc span.on{background:var(--hl)}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);padding:8px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0002}footer button,footer select{min-height:44px}
+.row{display:flex;gap:8px;max-width:640px;margin:0 auto 6px;align-items:center}
 button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mut);border-radius:10px;min-height:48px;min-width:0}
 button{flex:1}#play{flex:2;background:var(--ac);color:var(--bg);border:0;font-weight:700}
 select{flex:1;font-size:15px}input[type=range]{flex:1;min-width:0}
@@ -36,9 +36,9 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 .pagos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pagos button{font-size:20px}
 .mensual{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.monto{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:600}.monto input{width:5.5em;min-height:56px;font:inherit;padding:0 8px;border:1px solid var(--mut);border-radius:10px;background:var(--bg);color:var(--ink)}.pagoMes{min-height:56px;font-weight:600;flex:1}.pagos button{min-height:56px;font-weight:600}
 
-.top{display:flex;align-items:center;gap:8px;margin:4px 0 12px}.top h1{flex:1;margin:0}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;margin:0 -16px 12px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:var(--bg);box-shadow:0 2px 8px #0001}.top h1{flex:1;margin:0}
 #menuBtn{flex:0 0 52px;font-size:26px;line-height:1;padding:0}
-.speed{max-width:640px;margin:0 auto 8px}.speed label{display:block;font-size:15px;color:var(--mut)}.speed input{width:100%;min-height:36px;accent-color:var(--ac)}
+.speed{max-width:640px;margin:0 auto 4px}.speed label{display:block;font-size:15px;color:var(--mut)}.speed input{width:100%;min-height:30px;accent-color:var(--ac)}
 .firma{text-align:center;font-size:12px;color:var(--mut);opacity:.75;margin:2px 0 0}
 #menu h1{margin-top:0}#menu h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:16px 0 4px}#menu button{width:100%;margin:6px 0}#menu select{flex:1}
 .menuSleep{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px;color:var(--mut)}
@@ -437,6 +437,9 @@ addEventListener('dragleave',e=>{if(!isFiles(e))return;if(--dragN<=0){dragN=0;$(
 addEventListener('drop',e=>{if(!isFiles(e))return;e.preventDefault();dragN=0;$('drop').hidden=true;const f=e.dataTransfer.files[0];if(f){if(playing)stop();openFile(f)}});
 // Para que el efecto de presionar se vea también en el celular
 document.addEventListener('touchstart',()=>{},{passive:true});
+// El texto nunca queda tapado por la barra de abajo, mida lo que mida en cada celular
+function fitFooter(){document.querySelector('main').style.paddingBottom=(document.querySelector('footer').offsetHeight+24)+'px'}
+fitFooter();addEventListener('resize',fitFooter);if(window.ResizeObserver)new ResizeObserver(fitFooter).observe(document.querySelector('footer'));
 $('causaBtn').onclick=()=>{$('menu').close();$('pagoInfo').textContent='';$('causa').showModal();$('causa').scrollTop=0;$('cTit').focus();speakGuide('Apoya la causa. Aquí está quiénes somos, la causa y las opciones de apoyo.')};
 $('cClose').onclick=()=>$('causa').close();
 document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{const t='Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer apoyar.';$('pagoInfo').textContent=t;speakGuide(t)});
