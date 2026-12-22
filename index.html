@@ -40,7 +40,7 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <footer>
 <div class="row"><button id="prev">Atrás</button><button id="play">Escuchar</button><button id="next">Adelante</button></div>
 <div class="row"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" min="0.6" max="2" step="0.1" value="1"></div>
-<div class="row"><button id="chap" disabled>Capítulos</button><select id="voice" aria-label="Voz"></select></div>
+<div class="row"><button id="chap" disabled>Capítulos</button><select id="pitch" aria-label="Tono de voz"><option value="0.7">Voz gruesa</option><option value="1" selected>Tono normal</option><option value="1.4">Voz delgada</option></select><select id="voice" aria-label="Voz"></select></div>
 </footer>
 <dialog id="toc"><h1>Capítulos</h1><div id="list"></div><button id="close">Cerrar</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -157,7 +157,7 @@ function speak(){
   const u=new SpeechSynthesisUtterance(parts[i]);
   const v=voices.find(v=>v.name===$('voice').value);
   if(v){u.voice=v;u.lang=v.lang}else u.lang='es-ES';
-  u.rate=+$('rate').value;
+  u.rate=+$('rate').value;u.pitch=+$('pitch').value;
   u.onend=()=>{if(mine!==run)return;if(i<parts.length-1){i++;speak()}else{stop();i=0;mark()}};
   u.onerror=()=>{if(mine!==run)return;stop();say('No pude usar la voz. Abre la página en Chrome o Safari y revisa el volumen.')};
   synth.speak(u);
@@ -173,6 +173,8 @@ $('chap').onclick=()=>$('toc').showModal();
 $('close').onclick=()=>$('toc').close();
 $('prev').onclick=()=>go(i-1);
 $('next').onclick=()=>go(i+1);
+$('pitch').value=store('tono')||'1';
+$('pitch').onchange=()=>{store('tono',$('pitch').value);if(playing)speak()};
 $('rate').oninput=()=>$('rv').textContent=(+$('rate').value).toFixed(1);
 $('rate').onchange=()=>{if(playing)speak()};
 $('voice').onchange=()=>{store('voz',$('voice').value);if(playing)speak()};
