@@ -31,6 +31,8 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 #guia{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;max-width:640px;margin:auto}#guia[hidden]{display:none}
 #guia h2{font-size:26px;margin:0;text-align:center}#guia p{font-size:19px;margin:0}
 .big{display:block;width:100%;min-height:72px;font-size:21px;font-weight:700;border-radius:14px}#gStart{min-height:45vh;background:var(--ac);color:var(--bg);border:0;font-size:26px}#gKeep{background:var(--ac);color:var(--bg);border:0}
+html.noscroll,html.noscroll body{overflow:hidden}dialog{overscroll-behavior:contain}
+.prog{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto 8px;font-size:14px;color:var(--mut)}.prog .bar{flex:1;height:8px;border-radius:4px;background:var(--hl);overflow:hidden}.prog .bar span{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}#ptxt{min-width:5.5em;text-align:right;font-weight:600;color:var(--ink)}
 .dHead{display:flex;align-items:center;gap:10px;margin:0 0 8px}.dHead h1{margin:0;flex:1}.back{flex:0 0 48px;font-size:24px;line-height:1;padding:0}#causa h1{margin-top:0}#causa h2{font-size:19px;margin:18px 0 6px}#causa p{margin:0 0 8px}
 .causa{width:100%;min-height:56px;font-weight:700;margin:6px 0;background:var(--card);border:2px solid var(--ac);color:var(--ac)}
 .pagos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pagos button{font-size:20px}
@@ -62,6 +64,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <div id="doc"></div>
 </main>
 <footer>
+<div class="prog" id="prog" role="progressbar" aria-label="Avance de la lectura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="bar"><span id="pbar"></span></div><span id="ptxt">0 % leído</span></div>
 <div class="row"><button id="prev" aria-label="Atrás, retrocede una frase">Atrás</button><button id="play">Escuchar</button><button id="next" aria-label="Adelante, avanza una frase">Adelante</button></div>
 <div class="speed"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" aria-label="Velocidad de lectura" min="0.6" max="2" step="0.1" value="1"></div>
 <div class="row"><button id="chap" disabled>Capítulos</button><select id="pitch" aria-label="Estilo de voz" hidden><option value="1|1" selected>Voz normal</option></select><select id="voice" aria-label="Voz de lectura"></select></div>
@@ -260,6 +263,14 @@ $('file').onchange=async e=>{await openFile(e.target.files[0]);e.target.value=''
 function mark(){
   spans.forEach((s,n)=>s.classList.toggle('on',n===i));
   spans[i]?.scrollIntoView({block:'center'}); if(key)store(key,i);
+  progress();
+}
+// Avance de la lectura en porcentaje
+function progress(){
+  if(!parts.length){$('prog').hidden=true;return}
+  const p=Math.round((i+1)/parts.length*100);
+  $('prog').hidden=false;$('pbar').style.width=p+'%';$('ptxt').textContent=p+' % leído';
+  $('prog').setAttribute('aria-valuenow',p);$('prog').setAttribute('aria-valuetext',p+' por ciento leído');
 }
 // En Android la pausa nativa falla, por eso se cancela y se retoma desde la frase actual
 function speak(){
@@ -284,9 +295,9 @@ $('play').onclick=()=>{if(!parts.length)return say('Primero abre un documento.')
 function openDlg(d,head,from){
   if(from&&from.open){from.dataset.swap='1';from.close();d.showModal();history.replaceState({dlg:d.id},'')}
   else{d.showModal();history.pushState({dlg:d.id},'')}
-  d.scrollTop=0;head.focus();
+  d.scrollTop=0;head.focus();document.documentElement.classList.add('noscroll');
 }
-document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(d.dataset.swap){delete d.dataset.swap;return}if(history.state&&history.state.dlg===d.id)history.back()}));
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))document.documentElement.classList.remove('noscroll');if(d.dataset.swap){delete d.dataset.swap;return}if(history.state&&history.state.dlg===d.id)history.back()}));
 document.querySelectorAll('dialog .back').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 addEventListener('popstate',()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 $('chap').onclick=()=>openDlg($('toc'),$('tTit'));
