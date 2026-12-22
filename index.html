@@ -28,6 +28,10 @@ select{flex:1;font-size:15px}input[type=range]{flex:1;min-width:0}
 button:disabled{opacity:.45}
 .share{display:flex;gap:8px;margin:10px 0 4px}
 dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--ink);border:0;border-radius:14px;padding:16px}
+#guia{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;max-width:640px;margin:auto}#guia[hidden]{display:none}
+#guia h2{font-size:26px;margin:0;text-align:center}#guia p{font-size:19px;margin:0}
+.big{display:block;width:100%;min-height:72px;font-size:21px;font-weight:700;border-radius:14px}#gStart{min-height:45vh;background:var(--ac);color:var(--bg);border:0;font-size:26px}#gKeep{background:var(--ac);color:var(--bg);border:0}
+#guideBtn{width:100%;min-height:56px;font-weight:600;margin:6px 0}
 #list button,#close{display:block;width:100%;margin-bottom:8px;padding:8px 12px;text-align:left}#close{text-align:center}
 </style>
 </head>
@@ -39,17 +43,29 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <p id="status" role="status">Elige un documento. Se procesa en tu celular.</p>
 <div class="share"><button id="share">Compartir con un amigo</button><button id="li">Compartir en LinkedIn</button></div>
 <label class="awake"><input type="checkbox" id="awake"> Mantener la pantalla encendida mientras escucho</label>
-<label class="awake sleep" for="sleep">Temporizador para dormir <select id="sleep"><option value="0">Sin temporizador</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">60 minutos</option></select></label>
+<label class="awake sleep" for="sleep">Temporizador para dormir <select id="sleep" aria-label="Temporizador para dormir"><option value="0">Sin temporizador</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">60 minutos</option></select></label>
 <p id="sleepInfo" style="font-size:14px;color:var(--mut);margin:0 0 8px" aria-live="polite"></p>
 <div class="share"><button id="test">Probar la voz</button></div>
+<button id="guideBtn" aria-pressed="true">Guía por voz: activada</button>
 <p id="vhelp" style="font-size:14px;color:var(--mut)">Para cambiar entre voz de hombre y de mujer, entra en los Ajustes del celular, busca "Texto a voz", abre los ajustes del motor de Google, elige el idioma y escoge otra voz. La app usará esa voz.</p>
 <div id="doc"></div>
 </main>
 <footer>
-<div class="row"><button id="prev">Atrás</button><button id="play">Escuchar</button><button id="next">Adelante</button></div>
-<div class="row"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" min="0.6" max="2" step="0.1" value="1"><select id="lang" aria-label="Idioma del documento"><option value="auto">Idioma automático</option><option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option><option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option></select></div>
+<div class="row"><button id="prev" aria-label="Atrás, retrocede una frase">Atrás</button><button id="play">Escuchar</button><button id="next" aria-label="Adelante, avanza una frase">Adelante</button></div>
+<div class="row"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" aria-label="Velocidad de lectura" min="0.6" max="2" step="0.1" value="1"><select id="lang" aria-label="Idioma del documento"><option value="auto">Idioma automático</option><option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option><option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option></select></div>
 <div class="row"><button id="chap" disabled>Capítulos</button><select id="pitch" aria-label="Estilo de voz" hidden><option value="1|1" selected>Voz normal</option></select><select id="voice" aria-label="Voz"></select></div>
 </footer>
+<div id="guia" role="dialog" aria-modal="true" aria-labelledby="gTit" hidden>
+<img src="icon-192.png" alt="" width="96" height="96" style="align-self:center;border-radius:22px">
+<h2 id="gTit">Lector en voz alta</h2>
+<p id="gSub" style="text-align:center;color:var(--mut)">Tus lecturas, en voz alta</p>
+<button id="gStart" class="big">Toca en cualquier parte para empezar</button>
+<div id="gChoice" hidden>
+<p>Si ves bien la pantalla, puedes desactivar la guía por voz. Siempre puedes volver a activarla con el botón Guía por voz.</p>
+<button id="gKeep" class="big">Seguir con la guía por voz</button>
+<button id="gOff" class="big" style="margin-top:12px">Desactivar la guía, veo bien la pantalla</button>
+</div>
+</div>
 <dialog id="toc"><h1>Capítulos</h1><div id="list"></div><button id="close">Cerrar</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
@@ -57,7 +73,7 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <script>
 const $=id=>document.getElementById(id), synth=window.speechSynthesis;
 let parts=[],spans=[],i=0,playing=false,run=0,key='',voices=[],loadId=0,docName='',heads=[],detected='es',sleepEnd=0,sleepT=0;
-const say=t=>$('status').textContent=t;
+function say(t){$('status').textContent=t;if(guideOn()&&!/^Preparando/.test(t))speakGuide(t)}
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 
 // Idioma de lectura. Se detecta del documento y se puede cambiar; se recuerda por documento.
@@ -203,7 +219,7 @@ function go(n,start){
   i=Math.max(0,Math.min(parts.length-1,n));
   if(start||playing){if(!playing){playing=true;armSleep()}playing=true;$('play').textContent='Pausa';speak();silence().play().catch(()=>{});if(ms)ms.playbackState='playing';wake()}else mark();
 }
-$('play').onclick=()=>{if(!parts.length)return say('Primero abre un documento.');playing?stop():go(i,true)};
+$('play').onclick=()=>{if(!parts.length)return say('Primero abre un documento.');if(playing){stop();speakGuide('Pausado. Toca Escuchar para seguir.')}else go(i,true)};
 $('chap').onclick=()=>$('toc').showModal();
 $('close').onclick=()=>$('toc').close();
 $('prev').onclick=()=>go(i-1);
@@ -262,7 +278,7 @@ function clearSleep(){clearTimeout(sleepT);sleepT=0;sleepEnd=0;$('sleepInfo').te
 function sleepDone(){stop();say('El temporizador detuvo la lectura. Cuando vuelvas, sigues donde quedaste.')}
 function armSleep(){clearSleep();const m=+$('sleep').value;if(!m||!playing)return;sleepEnd=Date.now()+m*60000;sleepT=setTimeout(()=>{if(playing)sleepDone()},m*60000);$('sleepInfo').textContent='La lectura se detendrá a las '+new Date(sleepEnd).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'.'}
 $('sleep').value=store('sueno')||'0';
-$('sleep').onchange=()=>{store('sueno',$('sleep').value);armSleep()};
+$('sleep').onchange=()=>{store('sueno',$('sleep').value);armSleep();const m=+$('sleep').value;speakGuide(m?'Temporizador de '+m+' minutos.':'Sin temporizador.')};
 setInterval(()=>{if(playing&&sleepEnd&&Date.now()>=sleepEnd)sleepDone()},5000);
 // Pantalla encendida mientras se escucha
 let lock=null;
@@ -298,6 +314,51 @@ if(new URLSearchParams(location.search).has('shared'))(async()=>{
   history.replaceState(null,'','./');
   await openFile(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}));
 })();
+
+// Guía por voz para personas que no ven: sonido de apertura, bienvenida hablada la primera vez y avisos hablados.
+// La pantalla y el sonido necesitan un primer toque, porque los celulares no dejan sonar una página antes de eso.
+function guideOn(){try{return localStorage.getItem('guia')!=='no'}catch(e){return true}}
+function speakGuide(t){
+  if(!synth||playing||!guideOn())return;
+  synth.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  const es=synth.getVoices().find(v=>v.lang.toLowerCase().startsWith('es'));
+  if(es){u.voice=es;u.lang=es.lang}else u.lang='es-ES';
+  u.rate=1;synth.speak(u);
+}
+function chime(){
+  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const a=new C(),t=a.currentTime;
+    [[523.25,0],[783.99,.16]].forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.25,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.35);
+      o.connect(g).connect(a.destination);o.start(t+d);o.stop(t+d+.4)});
+    setTimeout(()=>a.close(),900)}catch(e){}
+}
+const WELCOME='Hola, bienvenido a Lector en voz alta. Esta app lee en voz alta tus archivos PDF y Word. '+
+ 'Arriba está el botón Abrir PDF o Word. Abajo están los botones Atrás, Escuchar y Adelante; más abajo, la velocidad, el idioma, los capítulos y la voz. '+
+ 'Cuando vuelvas, la app sigue donde te quedaste. Mientras esté activa la guía, te iré diciendo lo que pasa. '+
+ 'En esta pantalla hay dos botones. El primero dice Seguir con la guía por voz. El segundo, más abajo, dice Desactivar la guía; úsalo si ves bien la pantalla.';
+function showGuide(open){
+  $('guia').hidden=!open;
+  document.querySelector('main').inert=open;document.querySelector('footer').inert=open;
+}
+function guideLabel(){const on=guideOn();$('guideBtn').textContent='Guía por voz: '+(on?'activada':'desactivada');$('guideBtn').setAttribute('aria-pressed',on)}
+let firstRun=false;try{firstRun=localStorage.getItem('guia')===null}catch(e){}
+$('gStart').onclick=e=>{
+  e?.stopPropagation();
+  if(!guideOn()){showGuide(false);return}
+  chime();
+  if(firstRun){$('gStart').hidden=true;$('gChoice').hidden=false;$('gKeep').focus();setTimeout(()=>speakGuide(WELCOME),500)}
+  else{showGuide(false);setTimeout(()=>speakGuide('Lector listo. '+$('status').textContent),500)}
+};
+$('gKeep').onclick=()=>{store('guia','si');firstRun=false;showGuide(false);guideLabel();speakGuide('Guía activada. Ahora toca Abrir PDF o Word.')};
+$('gOff').onclick=()=>{store('guia','no');firstRun=false;synth?.cancel();showGuide(false);guideLabel()};
+$('guideBtn').onclick=()=>{const on=!guideOn();store('guia',on?'si':'no');guideLabel();if(on)speakGuide('Guía por voz activada.');else if(!playing)synth?.cancel()};
+guideLabel();
+// Carátula al abrir: con la guía activa espera un toque en cualquier parte; sin guía pasa sola, sin sonido.
+$('guia').onclick=e=>{if(e.target.closest('#gChoice'))return;if(!$('gStart').hidden)$('gStart').onclick()};
+showGuide(true);
+if(guideOn())$('gStart').focus();
+else{$('gStart').textContent='Toca para entrar';$('gStart').setAttribute('aria-label','Entrar');setTimeout(()=>{if(!guideOn()||!firstRun)showGuide(false)},1200)}
 </script>
 </body>
 </html>
