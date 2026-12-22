@@ -552,7 +552,7 @@ $('guia').onclick=e=>{if(e.target.closest('#gChoice'))return;if(!$('gStart').hid
 showGuide(true);
 if(guideOn())$('gStart').focus();
 else{$('gStart').textContent='Toca para entrar';$('gStart').setAttribute('aria-label','Entrar');
-  const cerrar=()=>{if(!guideOn()||!firstRun)showGuide(false)};
+  const cerrar=()=>{if(repaso)return;if(!guideOn()||!firstRun)showGuide(false)};
   // Con video, la carátula dura lo que el video (unos 10 s) para invitar a detenerse; un toque la salta.
   if(caratulaVideo){caratulaVideo.addEventListener('ended',cerrar);setTimeout(()=>{if(!caratulaVideo||caratulaVideo.error||caratulaVideo.paused&&caratulaVideo.currentTime<.1)cerrar()},4000);setTimeout(cerrar,12000)}
   else setTimeout(cerrar,2600)}
