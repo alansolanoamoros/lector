@@ -177,7 +177,7 @@ $('rate').oninput=()=>$('rv').textContent=(+$('rate').value).toFixed(1);
 $('rate').onchange=()=>{if(playing)speak()};
 $('voice').onchange=()=>{store('voz',$('voice').value);if(playing)speak()};
 
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
 // Archivo recibido desde el botón Compartir de Android
 if(new URLSearchParams(location.search).has('shared'))(async()=>{
   const c=await caches.open('lector-share'), r=await c.match('shared-file');

@@ -1,4 +1,4 @@
-const V='lector-v2', FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js", "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"];
+const V='lector-v3', FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js", "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V&&n!=='lector-share').map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
@@ -12,5 +12,10 @@ self.addEventListener('fetch',e=>{
     return;
   }
   if(e.request.method!=='GET')return;
-  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)));
+  const saved=()=>caches.match(e.request,{ignoreSearch:true});
+  if(url.origin!==location.origin){e.respondWith(saved().then(r=>r||fetch(e.request)));return}
+  e.respondWith(fetch(e.request,{cache:'no-cache'}).then(async r=>{
+    if(!r.ok)return (await saved())||r;
+    const copy=r.clone();e.waitUntil(caches.open(V).then(c=>c.put(e.request,copy)));return r;
+  }).catch(saved));
 });
