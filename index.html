@@ -69,6 +69,24 @@ button:hover:not(:disabled),select:hover{background-color:var(--hl);box-shadow:0
 button:active:not(:disabled),.open:active{transform:scale(.95);filter:brightness(.9);box-shadow:none}
 button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visible+#status{outline:3px solid var(--ac);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){button,select,.open{transition:none}button:active:not(:disabled),.open:active{transform:none}}
+
+/* Carátula animada: tres escenas que se turnan, sin personas reales */
+#gArt{align-self:center;width:min(78vw,300px);height:min(30vh,220px);perspective:600px}#gArt svg{width:100%;height:100%;overflow:visible}
+#guia.conArte #gStart{min-height:28vh}
+.pg{transform-box:fill-box;animation:abrir 2.4s ease-out both}.pg.l{transform-origin:right center}.pg.r{transform-origin:left center;animation-name:abrirR}
+@keyframes abrir{from{transform:scaleX(.05)}to{transform:scaleX(1)}}@keyframes abrirR{from{transform:scaleX(.05)}to{transform:scaleX(1)}}
+.lt{font:700 22px Georgia,serif;fill:var(--ac);opacity:0;animation:volar 3.2s ease-in infinite}
+@keyframes volar{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),-120px) scale(.6)}}
+.ond{fill:none;stroke:#ffc83d;stroke-width:5;stroke-linecap:round;opacity:0;animation:onda 2.4s ease-in-out infinite}
+@keyframes onda{0%,100%{opacity:0}50%{opacity:1}}
+.est{fill:#ffe9a8;animation:brillo 2.6s ease-in-out infinite}@keyframes brillo{0%,100%{opacity:.25}50%{opacity:1}}
+.luz{animation:luz 3s ease-in-out infinite}@keyframes luz{0%,100%{opacity:.55}50%{opacity:1}}
+.cab{transform-box:fill-box;transform-origin:center bottom;animation:cab 4s ease-in-out infinite}@keyframes cab{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+#cubo{transform-style:preserve-3d;transition:transform .2s ease-out;animation:girar 6s ease-in-out infinite}#cubo.mov{animation:none}
+@keyframes girar{0%,100%{transform:rotateY(-18deg) rotateX(8deg)}50%{transform:rotateY(18deg) rotateX(-6deg)}}
+.orb{font:700 20px Georgia,serif;fill:var(--ac);transform-box:view-box;transform-origin:150px 110px;animation:orbita 8s linear infinite}
+@keyframes orbita{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#gArt *{animation:none!important;opacity:1!important}}
 #list button,#close{display:block;width:100%;margin-bottom:8px;padding:8px 12px;text-align:left}#close{text-align:center}
 </style>
 </head>
@@ -118,7 +136,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <button id="mClose">Cerrar</button>
 </dialog>
 <div id="guia" role="dialog" aria-modal="true" aria-labelledby="gTit" hidden>
-<img src="icon-192.png" alt="" width="96" height="96" style="align-self:center;border-radius:22px">
+<div id="gArt" aria-hidden="true"></div><img id="gIcon" src="icon-192.png" alt="" width="96" height="96" style="align-self:center;border-radius:22px">
 <h2 id="gTit">Lector en voz alta</h2>
 <p id="gSub" style="text-align:center;color:var(--mut)">Tus lecturas, en voz alta</p>
 <button id="gStart" class="big">Toca en cualquier parte para empezar</button>
@@ -458,6 +476,40 @@ function showGuide(open){
   $('guia').hidden=!open;
   document.querySelector('main').inert=open;document.querySelector('footer').inert=open;
 }
+
+// Carátula animada: libro que se abre, noche de lectura e ícono en 3D, una distinta cada vez que se abre la app
+const ARTES=[
+`<svg viewBox="0 0 300 220"><g transform="translate(150 150)">
+<path class="pg l" d="M0 0 L-110 -14 L-110 50 L0 64Z" fill="#fff" stroke="#1f5fbf" stroke-width="4"/>
+<path class="pg r" d="M0 0 L110 -14 L110 50 L0 64Z" fill="#fff" stroke="#1f5fbf" stroke-width="4"/>
+<path d="M-90 6 L-20 14 M-90 20 L-20 28 M-90 34 L-30 41 M20 14 L90 6 M20 28 L90 20 M30 41 L90 34" stroke="#b9c0cc" stroke-width="4" stroke-linecap="round"/>
+<text class="lt" x="-40" y="-10" style="--x:-30px">a</text><text class="lt" x="-8" y="-14" style="--x:0px;animation-delay:.6s">b</text>
+<text class="lt" x="24" y="-10" style="--x:30px;animation-delay:1.2s">c</text><text class="lt" x="-24" y="-8" style="--x:-12px;animation-delay:1.8s">e</text>
+<text class="lt" x="10" y="-6" style="--x:16px;animation-delay:2.4s">o</text>
+<path class="ond" d="M-30 -110 Q0 -130 30 -110"/><path class="ond" d="M-50 -126 Q0 -156 50 -126" style="animation-delay:.4s"/><path class="ond" d="M-70 -142 Q0 -182 70 -142" style="animation-delay:.8s"/>
+</g></svg>`,
+`<svg viewBox="0 0 300 220"><rect width="300" height="220" rx="22" fill="#14204a"/>
+<circle cx="245" cy="45" r="20" fill="#fff4d6"/><circle cx="253" cy="40" r="17" fill="#14204a"/>
+<circle class="est" cx="40" cy="30" r="3"/><circle class="est" cx="90" cy="55" r="2.5" style="animation-delay:.7s"/><circle class="est" cx="150" cy="25" r="3" style="animation-delay:1.4s"/><circle class="est" cx="200" cy="70" r="2" style="animation-delay:.3s"/><circle class="est" cx="270" cy="95" r="2.5" style="animation-delay:1s"/><circle class="est" cx="20" cy="90" r="2" style="animation-delay:1.8s"/>
+<path d="M0 185 Q150 160 300 185 L300 220 L0 220Z" fill="#203466"/>
+<rect x="38" y="90" width="12" height="90" fill="#4a3a2a"/><circle cx="44" cy="80" r="34" fill="#2e5a3a"/>
+<ellipse class="luz" cx="150" cy="150" rx="70" ry="34" fill="#ffc83d" opacity=".25"/>
+<g class="cab"><circle cx="118" cy="118" r="15" fill="#f2b98a"/><path d="M103 113 Q118 96 133 113" fill="#5a3a22"/><path d="M100 170 Q104 134 118 134 Q132 134 136 170Z" fill="#e8584f"/></g>
+<g class="cab" style="animation-delay:1.2s"><circle cx="182" cy="116" r="15" fill="#c98b5e"/><path d="M166 116 Q168 96 182 98 Q198 96 198 118 L196 126 L168 126Z" fill="#2a1a12"/><path d="M164 170 Q168 132 182 132 Q196 132 200 170Z" fill="#3a8fd8"/></g>
+<path d="M126 152 L150 146 L174 152 L174 166 L150 160 L126 166Z" fill="#fff" stroke="#ffc83d" stroke-width="2"/>
+</svg>`,
+`<div style="position:relative;width:100%;height:100%"><div id="cubo" style="position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:26px;box-shadow:0 18px 30px #0005"><svg viewBox="0 0 100 100" style="display:block;width:100%;height:100%"><rect width="100" height="100" rx="24" fill="#1f5fbf"/>
+<path d="M28 38 L42 38 L60 22 L60 78 L42 62 L28 62Z" fill="#fff"/><path d="M68 36 Q76 50 68 64" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M76 28 Q90 50 76 72" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>
+<svg viewBox="0 0 300 220" style="position:absolute;inset:0;width:100%;height:100%"><text class="orb" x="150" y="12">A</text><text class="orb" x="150" y="12" style="animation-delay:-2s">b</text><text class="orb" x="150" y="12" style="animation-delay:-4s">C</text><text class="orb" x="150" y="12" style="animation-delay:-6s">ñ</text></svg></div>`];
+(function(){
+  let n=0;try{n=+(localStorage.getItem('caratula')||0)}catch(e){}
+  $('gArt').innerHTML=ARTES[n%ARTES.length];store('caratula',(n+1)%ARTES.length);
+  $('guia').classList.add('conArte');$('gIcon').hidden=true;
+  const cubo=$('cubo');if(!cubo)return;
+  const mover=(x,y)=>{cubo.classList.add('mov');cubo.style.transform=`rotateY(${x}deg) rotateX(${y}deg)`};
+  addEventListener('deviceorientation',e=>{if(e.gamma==null)return;mover(Math.max(-35,Math.min(35,e.gamma)),Math.max(-25,Math.min(25,(e.beta||0)-45)))});
+  $('guia').addEventListener('pointermove',e=>mover((e.clientX/innerWidth-.5)*50,(.5-e.clientY/innerHeight)*40));
+})();
 function guideLabel(){$('guideBtn').checked=guideOn()}
 let firstRun=false;try{firstRun=localStorage.getItem('guia')===null}catch(e){}
 let started=false;
