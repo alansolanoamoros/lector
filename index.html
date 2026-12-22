@@ -11,7 +11,7 @@
 <style>
 :root{--bg:#f7f5ef;--card:#fff;--ink:#1d2330;--mut:#666d7a;--ac:#1f5fbf;--hl:#dbe8ff}
 @media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d2129;--ink:#eceef2;--mut:#9aa1ad;--ac:#7fb0ff;--hl:#263a5e}}
-[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+[hidden]{display:none!important}html,body{overscroll-behavior-y:none}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
 main{max-width:640px;margin:auto;padding:76px 16px 260px}
 .awake{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--mut)}.awake input{width:22px;height:22px;accent-color:var(--ac)}
 h1{font-size:22px;margin:4px 0 12px}
@@ -31,7 +31,7 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 #guia{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;max-width:640px;margin:auto}#guia[hidden]{display:none}
 #guia h2{font-size:26px;margin:0;text-align:center}#guia p{font-size:19px;margin:0}
 .big{display:block;width:100%;min-height:72px;font-size:21px;font-weight:700;border-radius:14px}#gStart{min-height:45vh;background:var(--ac);color:var(--bg);border:0;font-size:26px}#gKeep{background:var(--ac);color:var(--bg);border:0}
-#causa h1{margin-top:0}#causa h2{font-size:19px;margin:18px 0 6px}#causa p{margin:0 0 8px}
+.dHead{display:flex;align-items:center;gap:10px;margin:0 0 8px}.dHead h1{margin:0;flex:1}.back{flex:0 0 48px;font-size:24px;line-height:1;padding:0}#causa h1{margin-top:0}#causa h2{font-size:19px;margin:18px 0 6px}#causa p{margin:0 0 8px}
 .causa{width:100%;min-height:56px;font-weight:700;margin:6px 0;background:var(--card);border:2px solid var(--ac);color:var(--ac)}
 .pagos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pagos button{font-size:20px}
 .mensual{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.monto{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:600}.monto input{width:5.5em;min-height:56px;font:inherit;padding:0 8px;border:1px solid var(--mut);border-radius:10px;background:var(--bg);color:var(--ink)}.pagoMes{min-height:56px;font-weight:600;flex:1}.pagos button{min-height:56px;font-weight:600}
@@ -69,7 +69,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 </footer>
 <div id="drop" hidden>Suelta aquí tu PDF o Word</div>
 <dialog id="menu" aria-labelledby="mTit">
-<h1 id="mTit" tabindex="-1">Menú</h1>
+<div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="mTit" tabindex="-1">Menú</h1></div>
 <h2>Lectura</h2>
 <label class="menuSleep" for="sleep">Temporizador para dormir <select id="sleep" aria-label="Temporizador para dormir"><option value="0">Sin temporizador</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">60 minutos</option></select></label>
 <button id="test">Probar la voz</button>
@@ -94,7 +94,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 </div>
 </div>
 <dialog id="causa" aria-labelledby="cTit">
-<h1 id="cTit" tabindex="-1">Apoya la causa</h1>
+<div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="cTit" tabindex="-1">Apoya la causa</h1></div>
 <h2>Quiénes somos</h2>
 <p>Lector en voz alta es un proyecto de Alan Solano, docente universitario en Lima, para que estudiantes, docentes y personas que se cansan de leer en pantalla puedan escuchar sus documentos.</p>
 <h2>La causa</h2>
@@ -117,7 +117,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <button id="webBtn" style="width:100%;margin:8px 0">Conoce la causa en nuestra página web</button>
 <button id="cClose" style="width:100%">Cerrar</button>
 </dialog>
-<dialog id="toc"><h1 id="tTit" tabindex="-1">Capítulos</h1><div id="list"></div><button id="close">Cerrar</button></dialog>
+<dialog id="toc" aria-labelledby="tTit"><div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="tTit" tabindex="-1">Capítulos</h1></div><div id="list"></div><button id="close">Cerrar</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -280,7 +280,16 @@ function go(n,start){
   if(start||playing){if(!playing){playing=true;armSleep()}playing=true;$('play').textContent='Pausa';speak();silence().play().catch(()=>{});if(ms)ms.playbackState='playing';wake()}else mark();
 }
 $('play').onclick=()=>{if(!parts.length)return say('Primero abre un documento.');if(playing){stop();speakGuide('Pausado. Toca Escuchar para seguir.')}else go(i,true)};
-$('chap').onclick=()=>{$('toc').showModal();$('toc').scrollTop=0;$('tTit').focus()};
+// Pantallas: la flecha ← y el botón Atrás del celular vuelven a la anterior, sin salir de la app
+function openDlg(d,head,from){
+  if(from&&from.open){from.dataset.swap='1';from.close();d.showModal();history.replaceState({dlg:d.id},'')}
+  else{d.showModal();history.pushState({dlg:d.id},'')}
+  d.scrollTop=0;head.focus();
+}
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(d.dataset.swap){delete d.dataset.swap;return}if(history.state&&history.state.dlg===d.id)history.back()}));
+document.querySelectorAll('dialog .back').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+addEventListener('popstate',()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
+$('chap').onclick=()=>openDlg($('toc'),$('tTit'));
 $('close').onclick=()=>$('toc').close();
 $('prev').onclick=()=>go(i-1);
 $('next').onclick=()=>go(i+1);
@@ -425,7 +434,7 @@ if(guideOn())$('gStart').focus();
 else{$('gStart').textContent='Toca para entrar';$('gStart').setAttribute('aria-label','Entrar');setTimeout(()=>{if(!guideOn()||!firstRun)showGuide(false)},1200)}
 
 // Pantalla Apoya la causa: los pagos se activarán con Google Play; por ahora solo avisan.
-$('menuBtn').onclick=()=>{$('menu').showModal();$('menu').scrollTop=0;$('mTit').focus();speakGuide('Menú abierto.')};
+$('menuBtn').onclick=()=>{openDlg($('menu'),$('mTit'));speakGuide('Menú abierto.')};
 $('mClose').onclick=()=>$('menu').close();
 for(const id of ['share','li','test'])$(id).addEventListener('click',()=>$('menu').close());
 // Arrastrar y soltar un PDF o Word en la computadora
@@ -440,7 +449,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 // El texto nunca queda tapado por la barra de abajo, mida lo que mida en cada celular
 function fitFooter(){const m=document.querySelector('main');m.style.paddingBottom=(document.querySelector('footer').offsetHeight+24)+'px';m.style.paddingTop=(document.querySelector('.top').offsetHeight+12)+'px'}
 fitFooter();addEventListener('resize',fitFooter);if(window.ResizeObserver){const ro=new ResizeObserver(fitFooter);ro.observe(document.querySelector('footer'));ro.observe(document.querySelector('.top'))}
-$('causaBtn').onclick=()=>{$('menu').close();$('pagoInfo').textContent='';$('causa').showModal();$('causa').scrollTop=0;$('cTit').focus();speakGuide('Apoya la causa. Aquí está quiénes somos, la causa y las opciones de apoyo.')};
+$('causaBtn').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'),$('menu'));speakGuide('Apoya la causa. Aquí está quiénes somos, la causa y las opciones de apoyo.')};
 $('cClose').onclick=()=>$('causa').close();
 document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{const t='Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer apoyar.';$('pagoInfo').textContent=t;speakGuide(t)});
 $('pagoMes').onclick=()=>{const v=parseFloat(String($('montoMes').value).replace(',','.'));let t;if(!(v>=2))t='El mínimo es $2 al mes.';else t='Gracias. El apoyo mensual de $'+v+' estará disponible pronto, cuando la app esté en Google Play.';$('pagoInfo').textContent=t;speakGuide(t.replace('$2','2 dólares').replace('$'+v,v+' dólares'))};
