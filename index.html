@@ -13,6 +13,7 @@
 @media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d2129;--ink:#eceef2;--mut:#9aa1ad;--ac:#7fb0ff;--hl:#263a5e}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
 main{max-width:640px;margin:auto;padding:16px 16px 230px}
+.awake{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--mut)}.awake input{width:22px;height:22px;accent-color:var(--ac)}
 h1{font-size:22px;margin:4px 0 12px}
 .open{display:block;background:var(--ac);color:var(--bg);text-align:center;padding:14px;border-radius:12px;font-weight:600}
 #file{position:absolute;opacity:0;width:1px;height:1px}
@@ -37,6 +38,7 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <input type="file" id="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
 <p id="status" role="status">Elige un documento. Se procesa en tu celular.</p>
 <div class="share"><button id="share">Compartir con un amigo</button><button id="li">Compartir en LinkedIn</button></div>
+<label class="awake"><input type="checkbox" id="awake"> Mantener la pantalla encendida mientras escucho</label>
 <div id="doc"></div>
 </main>
 <footer>
@@ -50,7 +52,7 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
 const $=id=>document.getElementById(id), synth=window.speechSynthesis;
-let parts=[],spans=[],i=0,playing=false,run=0,key='',voices=[],loadId=0;
+let parts=[],spans=[],i=0,playing=false,run=0,key='',voices=[],loadId=0,docName='',heads=[];
 const say=t=>$('status').textContent=t;
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 
@@ -123,7 +125,7 @@ function split(text){
   }
   return out;
 }
-async function openFile(f){
+async function openFile(f,resumed){
   if(!f)return;
   stop(); const mine=++loadId; parts=[];spans=[];$('doc').replaceChildren();$('chap').disabled=true; say('Abriendo '+f.name);
   try{
@@ -136,7 +138,7 @@ async function openFile(f){
     parts=paras.flatMap(p=>p.s);
     if(!parts.length)return say('No encontré texto. Puede ser un PDF escaneado como imagen.');
     key='pos:'+f.name+':'+f.size; i=Math.min(+store(key)||0,parts.length-1);
-    spans=[];const heads=[];
+    spans=[];heads=[];docName=f.name.replace(/\.(pdf|docx)$/i,'');
     for(const p of paras){
       const el=document.createElement(p.h?'h2':'p');
       for(const t of p.s){const n=spans.length,sp=document.createElement('span');sp.textContent=t+' ';sp.onclick=()=>go(n,true);el.append(sp);spans.push(sp);if(p.h)heads.push({t,n})}
@@ -145,7 +147,9 @@ async function openFile(f){
     $('list').replaceChildren(...heads.map(x=>{const b=document.createElement('button');b.textContent=x.t;b.onclick=()=>{$('toc').close();go(x.n,true)};return b}));
     $('chap').disabled=!heads.length;
     mark();
-    say(f.name+'. Toca Escuchar o una frase para empezar ahí.');
+    meta();
+    if(resumed)say('Seguimos con '+f.name+' donde te quedaste. Toca Escuchar.');
+    else{say(f.name+'. Toca Escuchar o una frase para empezar ahí.');saveLast(f)}
   }catch(err){say('No pude abrir el archivo. Prueba con otro o revisa que no tenga contraseña.')}
 }
 $('file').onchange=async e=>{await openFile(e.target.files[0]);e.target.value=''};
@@ -159,16 +163,16 @@ function speak(){
   const u=new SpeechSynthesisUtterance(parts[i]);
   const v=voices.find(v=>v.name===$('voice').value);
   if(v){u.voice=v;u.lang=v.lang}else u.lang='es-ES';
-  u.rate=+$('rate').value;u.pitch=+$('pitch').value;
+  u.rate=+$('rate').value;u.pitch=+$('pitch').value;meta();
   u.onend=()=>{if(mine!==run)return;if(i<parts.length-1){i++;speak()}else{stop();i=0;mark()}};
   u.onerror=()=>{if(mine!==run)return;stop();say('No pude usar la voz. Abre la página en Chrome o Safari y revisa el volumen.')};
   synth.speak(u);
 }
-function stop(){run++;playing=false;synth?.cancel();$('play').textContent='Escuchar'}
+function stop(){run++;playing=false;synth?.cancel();$('play').textContent='Escuchar';keep?.pause();if(ms)ms.playbackState='paused';wake()}
 function go(n,start){
   if(!parts.length||!synth)return;
   i=Math.max(0,Math.min(parts.length-1,n));
-  if(start||playing){playing=true;$('play').textContent='Pausa';speak()}else mark();
+  if(start||playing){playing=true;$('play').textContent='Pausa';speak();silence().play().catch(()=>{});if(ms)ms.playbackState='playing';wake()}else mark();
 }
 $('play').onclick=()=>{if(!parts.length)return say('Primero abre un documento.');playing?stop():go(i,true)};
 $('chap').onclick=()=>$('toc').showModal();
@@ -181,6 +185,49 @@ $('rate').oninput=()=>$('rv').textContent=(+$('rate').value).toFixed(1);
 $('rate').onchange=()=>{if(playing)speak()};
 $('voice').onchange=()=>{store('voz',$('voice').value);if(playing)speak()};
 
+// Uso en el auto. Un audio silencioso en bucle hace que Android trate la lectura como música,
+// con controles en la pantalla bloqueada, los audífonos y los botones del auto por Bluetooth.
+let keep=null;
+function silence(){
+  if(keep)return keep;
+  const sr=8000,n=sr*10,b=new ArrayBuffer(44+n*2),d=new DataView(b);
+  const w=(o,t)=>[...t].forEach((c,k)=>d.setUint8(o+k,c.charCodeAt(0)));
+  w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);
+  d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
+  keep=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));keep.loop=true;
+  return keep;
+}
+const ms=navigator.mediaSession;
+function chapterAt(n){let t='';for(const h of heads){if(h.n<=n)t=h.t;else break}return t}
+function meta(){
+  if(!ms||!window.MediaMetadata||!docName)return;
+  const title=chapterAt(i)||docName;
+  if(ms.metadata&&ms.metadata.title===title)return;
+  ms.metadata=new MediaMetadata({title,artist:docName,album:'Lector en voz alta',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+}
+if(ms){
+  const h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
+  h('play',()=>go(i,true));h('pause',stop);h('stop',stop);
+  h('previoustrack',()=>go(i-1));h('nexttrack',()=>go(i+1));
+  h('seekbackward',()=>go(i-5));h('seekforward',()=>go(i+5));
+}
+// Si Android corta la voz con la pantalla apagada, se retoma desde la frase actual
+setInterval(()=>{if(playing&&synth&&!synth.speaking&&!synth.pending)speak()},4000);
+// Pantalla encendida mientras se escucha
+let lock=null;
+async function wake(){
+  if(!('wakeLock' in navigator))return;
+  if($('awake').checked&&playing&&document.visibilityState==='visible'){
+    if(!lock){try{lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>{lock=null}}catch(e){}}
+  }else if(lock){lock.release();lock=null}
+}
+$('awake').checked=store('pantalla')==='1';
+$('awake').onchange=()=>{store('pantalla',$('awake').checked?'1':'0');wake()};
+document.addEventListener('visibilitychange',()=>{wake();if(document.visibilityState==='visible'&&playing&&synth&&!synth.speaking)speak()});
+// Último documento, para retomarlo al abrir la app
+async function saveLast(f){try{await (await caches.open('lector-ultimo')).put('ultimo',new Response(f,{headers:{'content-type':f.type||'application/octet-stream','x-name':encodeURIComponent(f.name)}}))}catch(e){}}
+async function loadLast(){try{const r=await (await caches.open('lector-ultimo')).match('ultimo');if(r&&!parts.length)await openFile(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}),true)}catch(e){}}
+
 // Compartir la app. Cuando esté en Google Play, cambiar APP_URL por el enlace de la tienda.
 const APP_URL=new URL('./',location.href).href;
 const SHARE_MSG='Uso Lector en voz alta para escuchar mis PDF y Word mientras manejo. Es gratis.';
@@ -192,6 +239,7 @@ $('li').onclick=()=>window.open('https://www.linkedin.com/sharing/share-offsite/
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
 // Archivo recibido desde el botón Compartir de Android
+if(!new URLSearchParams(location.search).has('shared'))loadLast();
 if(new URLSearchParams(location.search).has('shared'))(async()=>{
   const c=await caches.open('lector-share'), r=await c.match('shared-file');
   if(!r)return;
