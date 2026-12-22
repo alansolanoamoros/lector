@@ -39,6 +39,8 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <p id="status" role="status">Elige un documento. Se procesa en tu celular.</p>
 <div class="share"><button id="share">Compartir con un amigo</button><button id="li">Compartir en LinkedIn</button></div>
 <label class="awake"><input type="checkbox" id="awake"> Mantener la pantalla encendida mientras escucho</label>
+<label class="awake sleep" for="sleep">Temporizador para dormir <select id="sleep"><option value="0">Sin temporizador</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">60 minutos</option></select></label>
+<p id="sleepInfo" style="font-size:14px;color:var(--mut);margin:0 0 8px" aria-live="polite"></p>
 <div class="share"><button id="test">Probar la voz</button></div>
 <p id="vhelp" style="font-size:14px;color:var(--mut)">Para cambiar entre voz de hombre y de mujer, entra en los Ajustes del celular, busca "Texto a voz", abre los ajustes del motor de Google, elige el idioma y escoge otra voz. La app usará esa voz.</p>
 <div id="doc"></div>
@@ -54,7 +56,7 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
 const $=id=>document.getElementById(id), synth=window.speechSynthesis;
-let parts=[],spans=[],i=0,playing=false,run=0,key='',voices=[],loadId=0,docName='',heads=[],detected='es';
+let parts=[],spans=[],i=0,playing=false,run=0,key='',voices=[],loadId=0,docName='',heads=[],detected='es',sleepEnd=0,sleepT=0;
 const say=t=>$('status').textContent=t;
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 
@@ -185,6 +187,7 @@ function mark(){
 }
 // En Android la pausa nativa falla, por eso se cancela y se retoma desde la frase actual
 function speak(){
+  if(sleepEnd&&Date.now()>=sleepEnd){sleepDone();return}
   const mine=++run; synth.cancel(); mark();
   const u=new SpeechSynthesisUtterance(parts[i]);
   const v=voices.find(v=>v.name===$('voice').value);
@@ -194,11 +197,11 @@ function speak(){
   u.onerror=()=>{if(mine!==run)return;stop();say('No pude usar la voz. Abre la página en Chrome o Safari y revisa el volumen.')};
   synth.speak(u);
 }
-function stop(){run++;playing=false;synth?.cancel();$('play').textContent='Escuchar';keep?.pause();if(ms)ms.playbackState='paused';wake()}
+function stop(){clearSleep();run++;playing=false;synth?.cancel();$('play').textContent='Escuchar';keep?.pause();if(ms)ms.playbackState='paused';wake()}
 function go(n,start){
   if(!parts.length||!synth)return;
   i=Math.max(0,Math.min(parts.length-1,n));
-  if(start||playing){playing=true;$('play').textContent='Pausa';speak();silence().play().catch(()=>{});if(ms)ms.playbackState='playing';wake()}else mark();
+  if(start||playing){if(!playing){playing=true;armSleep()}playing=true;$('play').textContent='Pausa';speak();silence().play().catch(()=>{});if(ms)ms.playbackState='playing';wake()}else mark();
 }
 $('play').onclick=()=>{if(!parts.length)return say('Primero abre un documento.');playing?stop():go(i,true)};
 $('chap').onclick=()=>$('toc').showModal();
@@ -253,6 +256,14 @@ if(ms){
 }
 // Si Android corta la voz con la pantalla apagada, se retoma desde la frase actual
 setInterval(()=>{if(playing&&synth&&!synth.speaking&&!synth.pending)speak()},4000);
+// Temporizador para dormir: detiene la lectura y la posición queda guardada para seguir después
+
+function clearSleep(){clearTimeout(sleepT);sleepT=0;sleepEnd=0;$('sleepInfo').textContent=''}
+function sleepDone(){stop();say('El temporizador detuvo la lectura. Cuando vuelvas, sigues donde quedaste.')}
+function armSleep(){clearSleep();const m=+$('sleep').value;if(!m||!playing)return;sleepEnd=Date.now()+m*60000;sleepT=setTimeout(()=>{if(playing)sleepDone()},m*60000);$('sleepInfo').textContent='La lectura se detendrá a las '+new Date(sleepEnd).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'.'}
+$('sleep').value=store('sueno')||'0';
+$('sleep').onchange=()=>{store('sueno',$('sleep').value);armSleep()};
+setInterval(()=>{if(playing&&sleepEnd&&Date.now()>=sleepEnd)sleepDone()},5000);
 // Pantalla encendida mientras se escucha
 let lock=null;
 async function wake(){
