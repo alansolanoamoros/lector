@@ -39,12 +39,13 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 <p id="status" role="status">Elige un documento. Se procesa en tu celular.</p>
 <div class="share"><button id="share">Compartir con un amigo</button><button id="li">Compartir en LinkedIn</button></div>
 <label class="awake"><input type="checkbox" id="awake"> Mantener la pantalla encendida mientras escucho</label>
+<div class="share"><button id="test">Probar la voz</button></div>
 <div id="doc"></div>
 </main>
 <footer>
 <div class="row"><button id="prev">Atrás</button><button id="play">Escuchar</button><button id="next">Adelante</button></div>
 <div class="row"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" min="0.6" max="2" step="0.1" value="1"><select id="lang" aria-label="Idioma del documento"><option value="auto">Idioma automático</option><option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option><option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option></select></div>
-<div class="row"><button id="chap" disabled>Capítulos</button><select id="pitch" aria-label="Tono de voz"><option value="0.7">Voz gruesa</option><option value="1" selected>Tono normal</option><option value="1.4">Voz delgada</option></select><select id="voice" aria-label="Voz"></select></div>
+<div class="row"><button id="chap" disabled>Capítulos</button><select id="pitch" aria-label="Estilo de voz"><option value="1|1" selected>Voz normal</option><option value="0.7|0.85">Mayor, grave y pausada</option><option value="1.15|1.08">Joven</option><option value="1.6|1.05">Infantil</option></select><select id="voice" aria-label="Voz"></select></div>
 </footer>
 <dialog id="toc"><h1>Capítulos</h1><div id="list"></div><button id="close">Cerrar</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -185,7 +186,7 @@ function speak(){
   const u=new SpeechSynthesisUtterance(parts[i]);
   const v=voices.find(v=>v.name===$('voice').value);
   if(v){u.voice=v;u.lang=v.lang}else u.lang=LANGS[curLang()][1];
-  u.rate=+$('rate').value;u.pitch=+$('pitch').value;meta();
+  applyStyle(u);meta();
   u.onend=()=>{if(mine!==run)return;if(i<parts.length-1){i++;speak()}else{stop();i=0;mark()}};
   u.onerror=()=>{if(mine!==run)return;stop();say('No pude usar la voz. Abre la página en Chrome o Safari y revisa el volumen.')};
   synth.speak(u);
@@ -201,7 +202,20 @@ $('chap').onclick=()=>$('toc').showModal();
 $('close').onclick=()=>$('toc').close();
 $('prev').onclick=()=>go(i-1);
 $('next').onclick=()=>go(i+1);
-$('pitch').value=store('tono')||'1';
+const OLD={'0.7':'0.7|0.85','1':'1|1','1.4':'1.15|1.08'};
+const t0=store('tono');$('pitch').value=(t0&&t0.includes('|'))?t0:(OLD[t0]||'1|1');
+// Estilo de voz: tono y ritmo sobre la voz elegida del celular
+function applyStyle(u){const [p,m]=$('pitch').value.split('|').map(Number);u.pitch=p;u.rate=Math.min(2.5,+$('rate').value*m)}
+const SAMPLE={es:'Hola, así sueno leyendo tus documentos.',en:'Hello, this is how I sound reading your documents.',pt:'Olá, é assim que eu soo lendo seus documentos.',fr:'Bonjour, voici ma voix pour lire vos documents.',it:'Ciao, ecco come suono leggendo i tuoi documenti.',de:'Hallo, so klinge ich, wenn ich deine Dokumente lese.'};
+$('test').onclick=()=>{
+  if(!synth)return;
+  if(playing)stop();
+  synth.cancel();
+  const L=curLang(),u=new SpeechSynthesisUtterance(SAMPLE[L]);
+  const v=voices.find(v=>v.name===$('voice').value);
+  if(v){u.voice=v;u.lang=v.lang}else u.lang=LANGS[L][1];
+  applyStyle(u);synth.speak(u);
+};
 $('pitch').onchange=()=>{store('tono',$('pitch').value);if(playing)speak()};
 $('rate').oninput=()=>$('rv').textContent=(+$('rate').value).toFixed(1);
 $('rate').onchange=()=>{if(playing)speak()};
