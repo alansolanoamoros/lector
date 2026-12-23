@@ -101,6 +101,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 @keyframes orbita{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#gArt *{animation:none!important;opacity:1!important}}
 #list button,#close{display:block;width:100%;margin-bottom:8px;padding:8px 12px;text-align:left}#close{text-align:center}
+
+/* Texturas suaves: papel en Inicio, puntos en la biblioteca, lino en los menús que se abren */
+:root{--txPapel:url(tx-papel-claro.png);--txPuntos:url(tx-puntos-claro.png);--txLino:url(tx-lino-claro.png)}
+@media(prefers-color-scheme:dark){:root{--txPapel:url(tx-papel-oscuro.png);--txPuntos:url(tx-puntos-oscuro.png);--txLino:url(tx-lino-oscuro.png)}}
+:root[data-theme=light]{--txPapel:url(tx-papel-claro.png);--txPuntos:url(tx-puntos-claro.png);--txLino:url(tx-lino-claro.png)}
+:root[data-theme=dark]{--txPapel:url(tx-papel-oscuro.png);--txPuntos:url(tx-puntos-oscuro.png);--txLino:url(tx-lino-oscuro.png)}
+#guia{background:var(--txPapel),var(--bg)}
+body:has(#home:not([hidden])){background:var(--txPuntos),var(--bg)}
+dialog{background:var(--txLino),var(--card)}
 </style>
 </head>
 <body>
