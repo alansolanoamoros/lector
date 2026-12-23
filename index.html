@@ -148,6 +148,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <button id="share">Compartir con un amigo</button>
 <button id="li">Compartir en LinkedIn</button>
 <button id="causaBtn" class="causa">Apoya la causa</button>
+<button id="webMenu">Conoce Ignoto Lector (página web)</button>
 <button id="mClose">Cerrar</button>
 </dialog>
 <div id="guia" role="dialog" aria-modal="true" aria-labelledby="gTit" hidden>
@@ -756,7 +757,9 @@ $('causaBtn').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cT
 $('cClose').onclick=()=>$('causa').close();
 document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{const t='Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer apoyar.';$('pagoInfo').textContent=t;speakGuide(t)});
 $('pagoMes').onclick=()=>{const v=parseFloat(String($('montoMes').value).replace(',','.'));let t;if(!(v>=2))t='El mínimo es $2 al mes.';else t='Gracias. El apoyo mensual de $'+v+' estará disponible pronto, cuando la app esté en Google Play.';$('pagoInfo').textContent=t;speakGuide(t.replace('$2','2 dólares').replace('$'+v,v+' dólares'))};
-$('webBtn').onclick=()=>{const t='La página web estará disponible pronto.';$('pagoInfo').textContent=t;speakGuide(t)};
+const WEB_URL='https://alansolanoamoros.github.io/lector/web/';
+function abrirWeb(){window.open(WEB_URL,'_blank','noopener')}
+$('webBtn').onclick=abrirWeb;$('webMenu').onclick=abrirWeb;
 </script>
 </body>
 </html>

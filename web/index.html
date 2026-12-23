@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ignoto Lector</title>
+<meta name="claude:search" content="Página de presentación de Ignoto Lector, una app gratuita para Android que lee en voz alta archivos PDF y Word. Explica para quién es (estudiantes que manejan, personas mayores, quien se cansa de leer en pantalla y quien escucha sus libros antes de dormir), cómo funciona, cómo apoyar con un pago único o mensual y la causa de lectura infantil que acompaña. Tiene una ilustración de un auto en carretera con el celular leyendo, selector de colores metas al primer año y a cinco años con barras de progreso, y una sección de amigos de la causa con nombres o anónimos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1626);--ink:light-dark(#141a26,#eef1f7);--mut:light-dark(#4f5868,#a9b1c1);--blue:#1f5fbf;--deep:light-dark(#163f80,#0a1a38);--sun:#ffc83d;--soft:light-dark(#eef3fb,#17223a);--line:light-dark(#d6deeb,#2a3756);--acc:#1f5fbf}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+img,svg{max-width:100%;display:block}
+a{color:inherit}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+h1,h2,h3{line-height:1.08;margin:0 0 14px;font-weight:800}
+h1{font-size:clamp(34px,5.2vw,54px)}
+h2{font-size:clamp(28px,3.6vw,42px)}
+h3{font-size:20px;line-height:1.25}
+p{margin:0 0 14px;max-width:68ch}
+nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:10px max(5vw,16px)}
+nav .in{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+nav b{font-size:18px;margin-right:auto;display:flex;align-items:center;gap:10px}
+nav b i{width:28px;height:28px;border-radius:8px;background:var(--sun);display:grid;place-items:center;color:#163f80;font-style:normal;font-size:15px}
+nav a{text-decoration:none;font-size:15px;opacity:.9}
+nav a:hover{opacity:1;text-decoration:underline}
+.hero{background:var(--deep);color:#fff;padding-top:clamp(24px,4vw,48px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p{font-size:19px;color:#dfe7f6}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 20px;border-radius:12px;font:600 16px Figtree,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.btn.play{background:var(--sun);color:#10203f}
+.btn.ghost{border-color:#ffffff88;color:#fff;background:transparent}
+.btn.line{border-color:var(--acc);color:var(--acc);background:transparent}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.pend{display:inline-block;font-size:13px;font-weight:600;background:#fff3cd;color:#5c4400;border:1px dashed #b38600;border-radius:6px;padding:1px 7px;vertical-align:middle}
+.hero small{display:block;margin-top:10px;color:#c6d3ee;font-size:14px}
+.art{border-radius:14px;overflow:hidden;box-shadow:0 18px 40px #0006}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(20px,4vw,48px);align-items:start}
+.story{background:var(--soft)}
+.quote{font-size:clamp(20px,2.2vw,24px);line-height:1.4;font-weight:600;border-left:6px solid var(--sun);padding-left:18px;margin:0}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-top:22px}
+.who div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}
+.who b{display:block;font-size:17px;margin-bottom:4px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin:26px 0}
+.steps div{border-top:5px solid var(--blue);padding-top:12px}
+.steps b{font-size:38px;color:var(--blue);line-height:1}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 28px;list-style:none;padding:0;margin:0}
+.feat li{padding:10px 0;border-bottom:1px solid var(--line)}
+.feat b{display:block}
+.safe{margin-top:24px;background:#fff3cd;color:#3d2e00;border-radius:12px;padding:14px 18px;max-width:none}
+.price{background:var(--blue);color:#fff}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:24px 0}
+.plan{background:#ffffff14;border:1px solid #ffffff40;border-radius:14px;padding:20px}
+.plan.free{background:#fff;color:#141a26}
+.plan .n{font-size:40px;font-weight:800;line-height:1;margin:8px 0}
+.plan p{font-size:16px;margin:0}
+.price .pend{background:#fff3cd}
+.perk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:28px;align-items:center;background:#ffffff14;border-radius:14px;padding:20px;margin-top:8px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid #ffffff55;cursor:pointer}
+.sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--sun)}
+.phone{background:#0e1320;border-radius:28px;padding:12px;max-width:240px;margin:auto}
+.scr{background:#f7f5ef;border-radius:18px;overflow:hidden;color:#1d2330;font-size:13px}
+.scr .top{background:var(--acc);color:#fff;padding:12px;font-weight:800;font-size:14px}
+.scr .txt{padding:12px;line-height:1.5}
+.scr mark{background:color-mix(in srgb,var(--acc) 22%,#fff);color:inherit;border-radius:3px}
+.scr .bar{display:flex;gap:6px;padding:10px 12px 14px}
+.scr .bar span{flex:1;height:30px;border-radius:8px;border:1px solid #9aa1ad}
+.scr .bar span.p{flex:2;background:var(--acc);border:0}
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:20px}.pillars div{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}.pillars h3{margin:0 0 6px}
+.manifesto{font-family:Georgia,"Times New Roman",serif;font-size:clamp(22px,2.6vw,30px);line-height:1.35;margin:8px 0 18px;color:var(--blue)}
+.cause .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:20px}
+.cause .facts div{border:1px solid var(--line);border-radius:12px;padding:16px}
+.friends{background:var(--soft)}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mut);margin:20px 0}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.rules{padding-left:20px;margin:0}
+.rules li{margin-bottom:6px}
+.share{background:var(--deep);color:#fff}
+.share .in{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.share p{color:#dfe7f6;margin:0}
+.count{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0}
+.count div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 18px;flex:1 1 160px}
+.count b{display:block;font-size:36px;line-height:1.1;color:var(--blue)}
+.choice{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px;background:var(--bg)}
+.choice legend{font-weight:600;padding:0 6px}
+.choice label{display:flex;align-items:center;gap:10px;min-height:44px}
+.choice input{width:20px;height:20px;accent-color:var(--blue)}
+.vision{background:var(--sun);color:#10203f}
+.vision p{color:#10203f}
+.meter{height:26px;border-radius:999px;background:#ffffff99;overflow:hidden;border:2px solid #10203f}
+.meter span{display:block;height:100%;width:0;background:#163f80}
+.mrow{font-size:18px;margin:8px 0 16px}.mrow b{font-size:28px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;margin:18px 0}
+.goals h3{font-size:clamp(24px,2.6vw,30px);margin-bottom:6px}
+.small{font-size:14px}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{font-weight:600;cursor:pointer;min-height:28px}
+details p{margin:10px 0 0}
+footer{background:#0a1124;color:#c6d3ee;font-size:15px}
+footer .in{display:flex;gap:18px 32px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:820px){.hero .in,.perk{grid-template-columns:minmax(0,1fr)}nav a{display:none}nav a.dl{display:inline}}
+@media(prefers-reduced-motion:no-preference){.wave{animation:pulse 2.4s ease-in-out infinite}.wave.b{animation-delay:.4s}.wave.c{animation-delay:.8s}@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}}
+</style>
+</head>
+<body>
+<nav aria-label="Principal"><div class="in">
+<b><i aria-hidden="true">▶</i>Ignoto Lector</b>
+<a href="#quienes">Quiénes somos</a><a href="#porque">Por qué existimos</a><a href="#hacemos">Qué hacemos</a><a href="#como">La app</a><a href="#apoyo">Apoyar</a><a href="#causa">Transparencia</a><a class="dl" href="#descargar">Descargar</a>
+</div></nav>
+
+<header class="hero band" id="descargar"><div class="in">
+<div>
+<h1>Tus lecturas de la maestría, en voz alta mientras manejas</h1>
+<p>Abre tus PDF y Word en el celular y escúchalos en el auto, en el bus o caminando. Gratis para quien lo necesita, con una parte de cada apoyo destinada a niños que necesitan ayuda para leer.</p>
+<div class="btns">
+<a class="btn play" href="#descargar" id="playlink" aria-disabled="true">Descargar en Google Play</a>
+<a class="btn ghost" href="#como">Cómo funciona</a>
+</div>
+<small>Muy pronto en Google Play. <span class="pend">Enlace de la tienda por agregar</span></small>
+</div>
+<div class="art" role="img" aria-label="Vista desde el asiento del conductor, con la carretera al frente y un celular en el soporte que lee un documento en voz alta">
+<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb35c"/><stop offset="1" stop-color="#ffe2a8"/></linearGradient>
+<linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a6274"/><stop offset="1" stop-color="#2c3240"/></linearGradient>
+<linearGradient id="dash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#263048"/><stop offset="1" stop-color="#121829"/></linearGradient>
+</defs>
+<rect width="640" height="400" fill="url(#sky)"/>
+<circle cx="470" cy="150" r="46" fill="#fff4d6"/>
+<path d="M0 190 C90 150 170 170 250 150 C330 130 420 165 520 140 C580 128 620 140 640 135 L640 215 L0 215Z" fill="#b98a6a" opacity=".55"/>
+<path d="M0 205 C120 180 230 200 330 185 C430 172 540 195 640 180 L640 230 L0 230Z" fill="#7d9a74"/>
+<path d="M300 198 L340 198 L620 400 L20 400Z" fill="url(#road)"/>
+<path d="M318 200 L322 200 L326 222 L314 222Z M311 240 L329 240 L334 272 L306 272Z M298 300 L342 300 L352 350 L288 350Z" fill="#ffc83d"/>
+<path d="M300 198 L140 400 L20 400Z" fill="#6c8a66"/><path d="M340 198 L500 400 L620 400Z" fill="#6c8a66"/>
+<rect x="60" y="150" width="8" height="58" fill="#4a5a45"/><circle cx="64" cy="140" r="24" fill="#5f7d57"/>
+<rect x="560" y="140" width="9" height="70" fill="#4a5a45"/><circle cx="565" cy="128" r="30" fill="#5f7d57"/>
+<path d="M0 0 L640 0 L640 34 C520 22 120 22 0 34Z" fill="#121829"/>
+<path d="M0 300 C160 282 480 282 640 300 L640 400 L0 400Z" fill="url(#dash)"/>
+<path d="M60 400 C70 320 230 300 250 300 C270 300 300 320 300 400" fill="none" stroke="#0a0f1c" stroke-width="26" stroke-linecap="round"/>
+<g transform="translate(430 212)">
+<rect x="34" y="96" width="22" height="34" rx="4" fill="#0a0f1c"/>
+<rect x="0" y="0" width="92" height="110" rx="12" fill="#0b0f1a"/>
+<rect x="6" y="6" width="80" height="98" rx="8" fill="#f7f5ef"/>
+<rect x="6" y="6" width="80" height="16" rx="8" fill="#1f5fbf"/><rect x="6" y="14" width="80" height="8" fill="#1f5fbf"/>
+<rect x="12" y="30" width="62" height="5" rx="2" fill="#b9c0cc"/>
+<rect x="12" y="40" width="68" height="7" rx="2" fill="#bcd3ff"/>
+<rect x="12" y="52" width="56" height="5" rx="2" fill="#b9c0cc"/>
+<rect x="12" y="62" width="64" height="5" rx="2" fill="#b9c0cc"/>
+<rect x="12" y="82" width="68" height="14" rx="4" fill="#1f5fbf"/>
+<path d="M42 85 L42 93 L49 89Z" fill="#fff"/>
+<path class="wave" d="M100 36 Q110 55 100 74" fill="none" stroke="#ffc83d" stroke-width="5" stroke-linecap="round"/>
+<path class="wave b" d="M112 26 Q128 55 112 84" fill="none" stroke="#ffc83d" stroke-width="5" stroke-linecap="round"/>
+<path class="wave c" d="M124 16 Q146 55 124 94" fill="none" stroke="#ffc83d" stroke-width="5" stroke-linecap="round"/>
+</g>
+</svg>
+</div>
+</div></header>
+
+<section class="story band"><div class="in two">
+<div>
+<h2>Nació en el auto, entre clase y clase</h2>
+<p>Cuando empecé a manejar perdí algo que daba por hecho, leer en el asiento de atrás del taxi camino al trabajo o a la universidad. Las lecturas del doctorado se acumulaban y las apps de audiolibros cuestan caro, y además no leen los PDF que te dejan en clase.</p>
+<p>Por eso hice Ignoto Lector, para convertir los tiempos de traslado en tiempo de estudio.</p>
+<p><strong>Alan Solano</strong>, creador de la app</p>
+</div>
+<div>
+<p class="quote">Si manejas una hora al día, son cinco horas a la semana que pueden ser lectura.</p>
+<div class="who">
+<div><b>Estudiantes de maestría y doctorado</b>Avanza tus lecturas del curso mientras vas a clase.</div>
+<div><b>Docentes</b>Repasa artículos, sílabos y documentos antes de llegar.</div>
+<div><b>Quien se cansa de leer en pantalla</b>Por vista cansada o porque así aprende mejor.</div>
+<div><b>Personas mayores</b>Para quienes ya no pueden leer bien y prefieren que les lean sus libros.</div>
+<div><b>Quien escucha antes de dormir</b>Tus libros de motivación personal y otras lecturas, para cerrar el día tranquilo y sin pantalla.</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="quienes"><div class="in two">
+<div>
+<h2>Quiénes somos</h2>
+<p>Ignoto Lector es una iniciativa de Alan Solano, docente universitario en Lima, creada junto a su hijo Matías. Empezó como una herramienta para seguir estudiando en el auto y hoy quiere llegar a más personas que leen con poco tiempo o con dificultad.</p>
+<p>Por ahora somos un proyecto pequeño y en pruebas. Queremos crecer con aliados que compartan la causa y darle una forma institucional más adelante. <span class="pend">Forma legal por definir</span></p>
+</div>
+<div class="who">
+<div><b>Alan Solano</b>Docente universitario en Lima. Idea, contenido y causa.</div>
+<div><b>Matías Solano</b>Ideas de diseño y pruebas de la app, desde la mirada de quien la usa.</div>
+</div>
+</div></section>
+
+<section class="band story" id="porque"><div class="in">
+<h2>Por qué existimos</h2>
+<p class="manifesto">Creemos que leer abre mundos, y que ni el tiempo, ni la vista, ni el bolsillo deberían cerrar esa puerta.</p>
+<p>Mucha gente quiere aprender, pero pasa horas en el tráfico, se cansa frente a la pantalla o no puede leer con facilidad. Escuchar un texto le devuelve ese tiempo. Y una parte de lo que recibimos ayuda a que más niñas y niños descubran el gusto por la lectura.</p>
+<div class="pillars">
+<div><h3>Gratis para quien la necesita</h3><p>Todas las funciones son gratuitas. El apoyo es voluntario.</p></div>
+<div><h3>Accesible desde el inicio</h3><p>Guía por voz, compatibilidad con lectores de pantalla y letra clara, pensadas para personas con baja visión.</p></div>
+<div><h3>Tus archivos son tuyos</h3><p>Los documentos se procesan en tu celular y no se envían a ningún servidor.</p></div>
+<div><h3>Cuentas claras</h3><p>Publicamos cuánto se recauda y cuánto llega a cada institución.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="hacemos"><div class="in">
+<h2>Qué hacemos</h2>
+<div class="pillars">
+<div><h3>Una app que lee contigo</h3><p>Convierte tus PDF y Word en audio en el celular, para estudiar mientras manejas, caminas o descansas.</p></div>
+<div><h3>Apoyo a la lectura infantil</h3><p>El 20 % de lo que recibimos, después de la comisión de Google, va a instituciones peruanas que acompañan a niñas y niños con dificultades para leer y a personas con discapacidad visual. <span class="pend">Instituciones por confirmar</span></p></div>
+<div><h3>Una comunidad de lectores</h3><p>Amigos de la causa que aportan, comparten la app y nos ayudan a mejorarla con sus ideas.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="como"><div class="in">
+<h2>Tres toques y empiezas a escuchar</h2>
+<div class="steps">
+<div><b>1</b><h3>Abre tu archivo</h3><p>Elige un PDF, Word, EPUB o texto desde el celular, o compártelo a la app desde el correo o WhatsApp.</p></div>
+<div><b>2</b><h3>Elige el capítulo</h3><p>La app arma la lista de capítulos y omite números de página, encabezados y pies.</p></div>
+<div><b>3</b><h3>Escucha</h3><p>La frase que se lee aparece resaltada. Al volver, sigue donde te quedaste.</p></div>
+</div>
+<ul class="feat">
+<li><b>Tu voz preferida</b>Elige entre las voces de tu teléfono en el idioma del documento, de hombre o de mujer, y pruébala antes de escuchar.</li>
+<li><b>Temporizador para dormir</b>Si escuchas en la cama, la lectura se detiene sola a los 15, 30 o 60 minutos y al día siguiente sigues donde quedaste.</li>
+<li><b>A tu ritmo</b>Velocidad de 0.6 a 2 veces, con botones para retroceder o avanzar una frase.</li>
+<li><b>Tus archivos se quedan contigo</b>Los documentos se procesan en tu celular y no se envían a ningún servidor.</li>
+<li><b>PDF y Word</b>Funciona con PDF que tengan texto y con archivos .docx. Un PDF escaneado como imagen no se puede leer.</li>
+</ul>
+<p class="safe"><strong>Al volante, la vista en el camino.</strong> Elige el documento y el capítulo antes de arrancar, y deja el celular en un soporte. Para cambiar de capítulo, detente en un lugar seguro.</p>
+</div></section>
+
+<section class="price band" id="apoyo"><div class="in">
+<h2>Gratis para quien la necesita. Si puedes, apoya</h2>
+<p>La app completa es gratuita. Quien quiera y pueda, aporta con un pago único o mensual, y una parte de lo que recibo va a una causa de lectura infantil.</p>
+<div class="plans">
+<div class="plan free"><h3>Gratis</h3><div class="n">US$ 0</div><p>Todas las funciones, para siempre.</p></div>
+<div class="plan"><h3>Apoyo único</h3><div class="n">US$ 5, 10 o 15</div><p>Un solo pago, desde US$ 5.</p></div>
+<div class="plan"><h3>Apoyo mensual</h3><div class="n">Desde US$ 2</div><p>Tú eliges el monto, desde US$ 2 al mes. Sin plazo mínimo. Lo cancelas cuando quieras desde Google Play.</p></div>
+</div>
+<p class="small">Google Play muestra cada monto en la moneda de tu país.</p>
+<p>Destino el <strong>20 %</strong> de lo que recibo, después de la comisión de Google, a instituciones peruanas que acompañan a niñas y niños con dificultades para leer y a personas con discapacidad visual <span class="pend">por confirmar</span>. Si llegamos a la meta del primer año, al año siguiente subimos al 30 %.</p>
+<div class="perk">
+<div>
+<h3>Quien apoya elige el color de su app</h3>
+<p>Un detalle de agradecimiento, idea de Matías. Prueba cómo se vería.</p>
+<div class="sw" id="sw" role="group" aria-label="Colores de la app"></div>
+</div>
+<div class="phone" aria-hidden="true"><div class="scr">
+<div class="top">Ignoto Lector</div>
+<div class="txt">Capítulo 2. El marco teórico organiza las ideas de los autores. <mark>Cada categoría se sustenta con fuentes.</mark> Luego se presentan las subcategorías.</div>
+<div class="bar"><span></span><span class="p"></span><span></span></div>
+</div></div>
+</div>
+</div></section>
+
+<section class="cause band" id="causa"><div class="in">
+<h2>Una parte de cada apoyo ayuda a otros a leer</h2>
+<p>Esta app nació para que yo pudiera seguir leyendo. Hay niñas y niños con dificultades para leer, y personas con discapacidad visual, y quiero que una parte de lo que reciba la app los acompañe.</p>
+<div class="facts">
+<div><h3>Instituciones aliadas</h3><p>El aporte se repartirá entre instituciones peruanas relacionadas con la causa. <span class="pend">Por confirmar</span> Cada una se anunciará aquí cuando acepte la alianza.</p></div>
+<div><h3>Cuánto se destina</h3><p><strong>20 %</strong> de lo que recibo después de la comisión de Google. Si llegamos a la meta, sube al 30 % el año siguiente.</p></div>
+<div><h3>Cómo rindo cuentas</h3><p>Cada <span class="pend">periodo por definir</span> publicaré aquí el monto donado a cada institución y su constancia.</p></div>
+</div>
+</div></section>
+
+<section class="vision band" id="meta"><div class="in">
+<h2>Nuestras metas, al primer año y a cinco años</h2>
+<p>Empezamos con una meta realista para el primer año y una meta estratégica a cinco años. Cada año revisaremos las cifras para ayudar a más niños.</p>
+<div class="goals">
+<div>
+<h3>Primer año</h3>
+<p>2.500 descargas y que el 2 % apoye, unos 50 amigos de la causa.</p>
+<div class="meter" role="img" aria-label="Progreso hacia 2.500 descargas"><span id="b1"></span></div>
+<p class="mrow"><b id="d1">0</b> de 2.500 descargas</p>
+<div class="meter" role="img" aria-label="Progreso hacia 50 amigos de la causa"><span id="b2"></span></div>
+<p class="mrow"><b id="s1">0</b> de 50 amigos de la causa</p>
+</div>
+<div>
+<h3>A cinco años</h3>
+<p>25.000 descargas acumuladas y que el 3 % apoye, unos 750 amigos de la causa.</p>
+<div class="meter" role="img" aria-label="Progreso hacia 25.000 descargas"><span id="b3"></span></div>
+<p class="mrow"><b id="d5">0</b> de 25.000 descargas</p>
+<div class="meter" role="img" aria-label="Progreso hacia 750 amigos de la causa"><span id="b4"></span></div>
+<p class="mrow"><b id="s5">0</b> de 750 amigos de la causa</p>
+</div>
+</div>
+<p class="small">Si llegamos a la meta del primer año, lo que va a la causa sube del 20 % al 30 %. <span class="pend">Contadores desde el lanzamiento</span></p>
+</div></section>
+
+<section class="friends band" id="amigos"><div class="in">
+<h2>Amigos de la causa</h2>
+<p>Todas las personas que apoyan la app son amigos de la causa. Aquí solo mostramos cuántas son, sin nombres ni montos. La cifra sale de Google Play y la actualizamos cada mes.</p>
+<div class="count"><div><b id="nAmigos">0</b>amigos de la causa</div></div>
+<div class="empty" id="empty"><b>Todavía no hay amigos de la causa</b>El contador empezará cuando la app esté en Google Play.</div>
+</div></section>
+
+<section class="share band"><div class="in">
+<div><h2>¿Conoces a alguien que maneja y estudia?</h2><p>Compártele la app por WhatsApp.</p></div>
+<a class="btn play" id="wa" href="#">Compartir por WhatsApp</a>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Preguntas frecuentes</h2>
+<details><summary>¿De verdad es gratis?</summary><p>Sí. Todas las funciones son gratuitas. El apoyo único o mensual es voluntario.</p></details>
+<details><summary>¿Mis documentos se suben a internet?</summary><p>No. La app lee el archivo dentro de tu celular. Solo recuerda en el teléfono dónde te quedaste y qué voz elegiste.</p></details>
+<details><summary>¿En qué celulares funciona?</summary><p>En celulares Android con Google Play. Las voces disponibles dependen de las que tenga instaladas tu teléfono.</p></details>
+<details><summary>¿Lee archivos .doc antiguos?</summary><p>No directamente. Guárdalos como .docx desde Word y la app los abrirá.</p></details>
+<details><summary>¿Se publica quién apoyó o cuánto aportó?</summary><p>No. Solo publicamos cuántas personas apoyaron y el total que va a la causa. No guardamos nombres ni correos de quienes apoyan.</p></details>
+<details><summary>¿Cómo sé que la donación se hace?</summary><p>En la sección de la causa publicaré cada monto donado con la constancia de la institución.</p></details>
+</div></section>
+
+<footer class="band"><div class="in">
+<span>Ignoto Lector, por Alan Solano</span>
+<span>Política de privacidad <span class="pend">por agregar</span></span>
+<span>Contacto <span class="pend">por agregar</span></span>
+</div></footer>
+
+<script>
+{
+const colors=[['Azul','#1f5fbf'],['Verde','#1f8a5b'],['Morado','#6b3fb8'],['Rojo','#c0392b'],['Naranja','#d9731a'],['Grafito','#3a4150']];
+const sw=document.getElementById('sw');
+sw.innerHTML=colors.map(([n,c],i)=>`<button type="button" id="c${i}" aria-label="${n}" aria-pressed="${i===0}" style="background:${c}"></button>`).join('');
+sw.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const c=colors[+b.id.slice(1)][1];
+  document.querySelector('.perk').style.setProperty('--acc',c);
+  sw.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+});
+const msg='Estoy usando Ignoto Lector para escuchar mis PDF y Word mientras manejo. Es gratis y apoya una causa de lectura infantil. Pronto en Google Play.';
+document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent(msg);
+// Cifras de la Play Console, actualizadas a mano cada mes
+const amigos=0;
+document.getElementById('nAmigos').textContent=amigos;
+document.getElementById('empty').hidden=amigos>0;
+const downloads=0,supp=amigos;
+const fmt=n=>n.toLocaleString('es-PE');
+[['d1','b1',downloads,2500],['s1','b2',supp,50],['d5','b3',downloads,25000],['s5','b4',supp,750]].forEach(([t,bar,v,g])=>{
+  document.getElementById(t).textContent=fmt(v);
+  document.getElementById(bar).style.width=Math.min(100,v/g*100)+'%';
+});
+document.getElementById('playlink').addEventListener('click',e=>e.preventDefault());
+}
+</script>
+</body>
+</html>
