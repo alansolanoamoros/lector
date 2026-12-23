@@ -8,6 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ignoto Lector">
 <meta property="og:description" content="Escucha tus PDF, Word y libros mientras manejas o descansas. Gratis. Parte de lo recaudado apoya la lectura infantil y accesible.">
+<meta property="og:url" content="https://alansolanoamoros.github.io/lector/">
 <meta property="og:image" content="https://alansolanoamoros.github.io/lector/og-ignoto2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
@@ -512,10 +513,10 @@ $('share').onclick=async()=>{
   location.href='https://wa.me/?text='+encodeURIComponent(SHARE_MSG+' '+APP_URL);
 };
 // LinkedIn no deja que una app escriba la publicación: se copia un texto sugerido para pegar, y LinkedIn muestra la tarjeta de vista previa de la página.
-const LI_MSG='Les comparto Ignoto Lector, una app gratuita que lee en voz alta tus PDF, Word y libros digitales. Me sirve para aprovechar el tiempo en el tráfico. Además, parte de lo que recauda apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual. La pueden usar desde el enlace de abajo.';
+const LI_MSG='Les comparto Ignoto Lector, una app gratuita que lee en voz alta tus PDF, Word y libros digitales. Me sirve para aprovechar el tiempo en el tráfico. Además, parte de lo que recauda apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual. Conózcanla en el enlace de abajo.';
 $('li').onclick=()=>{
   // Primero se abre LinkedIn (dentro del toque, para que el celular no lo bloquee) y luego se copia el mensaje.
-  window.open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(APP_URL+'?de=linkedin'),'_blank','noopener');
+  window.open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(WEB_URL),'_blank','noopener');
   let ok=false;try{if(navigator.clipboard){navigator.clipboard.writeText(LI_MSG).catch(()=>{});ok=true}}catch(e){}
   aviso(ok?'Copié un mensaje sugerido. En LinkedIn, mantén presionado el cuadro de texto, elige Pegar y cámbialo a tu gusto antes de publicar.':'Abrí LinkedIn con el enlace de la app. Escribe unas palabras antes de publicar.');
 };
