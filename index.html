@@ -370,7 +370,7 @@ async function openFile(f,resumed){
     if(mine!==loadId)return;
     const paras=blocks.map(b=>({h:b.h,s:b.h?[b.t]:split(b.t)}));
     parts=paras.flatMap(p=>p.s);
-    if(!parts.length)return say('No encontré texto. Puede ser un PDF escaneado como imagen.');
+    if(!parts.length)return say('No es posible leer este PDF porque sus páginas son imágenes escaneadas, sin texto. Prueba con un PDF que tenga texto, un Word o un EPUB.');
     key='pos:'+f.name+':'+f.size; i=Math.min(+store(key)||0,parts.length-1);
     detected=detectLang(parts); $('voice').value=store('vozdoc:'+key)||''; loadVoices();
     spans=[];heads=[];docName=f.name.replace(/\.(pdf|docx|epub|txt)$/i,'');
@@ -386,7 +386,7 @@ async function openFile(f,resumed){
     curId=f.name+':'+f.size;curFile=f;$('shareDoc').disabled=false;addToLib(f,curId);showReader();progress();
     if(resumed)say('Seguimos con '+f.name+' donde te quedaste. Toca Escuchar.');
     else say(f.name+'. Toca Escuchar o una frase para empezar ahí.');
-  }catch(err){say(err&&err.message===PROTEGIDO?PROTEGIDO:'No pude abrir el archivo. Prueba con otro o revisa que no tenga contraseña.')}
+  }catch(err){say(err&&err.message===PROTEGIDO?PROTEGIDO:'No es posible abrir este archivo. Prueba con un PDF, Word, EPUB o texto que no tenga contraseña.')}
 }
 $('file').onchange=async e=>{await openFile(e.target.files[0]);e.target.value=''};
 function mark(){
@@ -684,7 +684,7 @@ function libPct(id,p){const l=libGet(),x=l.find(x=>x.id===id);if(x&&x.pct!==p){x
 async function openLib(id){
   try{const r=await (await caches.open('lector-biblio')).match(libKey(id));
     if(!r){aviso('Ya no tengo guardado ese documento. Ábrelo de nuevo con Abrir documento.');return}
-    await openFile(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}),true)}catch(e){say('No pude abrir ese documento.')}
+    await openFile(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}),true)}catch(e){say('No es posible abrir este archivo. Prueba con un PDF, Word, EPUB o texto que no tenga contraseña.')}
 }
 // Aviso visible unos segundos en el inicio (el texto de estado está oculto ahí) y hablado si la guía está activa
 function aviso(t){say(t);mostrar(t)}
