@@ -113,10 +113,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <ul id="lib"></ul>
 <section class="causaCard" aria-labelledby="causaTit">
 <h2 id="causaTit">Leer abre mundos</h2>
-<p>Con tu apoyo, más niñas y niños con dificultades para leer, y más personas con discapacidad visual, pueden disfrutar de los libros.</p>
+<p>Con tu pago, más niñas y niños con dificultades para leer, y más personas con discapacidad visual, pueden disfrutar de los libros.</p>
 <div class="monto0" id="recaudado" aria-describedby="montoTxt">$0</div>
 <p class="montoTxt" id="montoTxt">recaudado para la causa</p>
-<p class="montoNota">Aún no hay aportes, porque la app está en pruebas.</p>
+<p class="montoNota">Aún no hay pagos, porque la app está en pruebas.</p>
 <button id="causaStrip" class="serParte">Quiero ser parte</button>
 </section>
 <button id="verCar" class="verCar" aria-label="Volver a ver la pantalla de Inicio con el video">▶ Ver inicio</button>
@@ -174,10 +174,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <div class="pagos" role="group" aria-labelledby="pUnico">
 <button class="pago" aria-label="Pago único de 5 dólares">$5</button><button class="pago" aria-label="Pago único de 10 dólares">$10</button><button class="pago" aria-label="Pago único de 15 dólares">$15</button>
 </div>
-<h2 id="pMes">Apoyo mensual</h2>
+<h2 id="pMes">Pago mensual</h2>
 <div class="mensual" role="group" aria-labelledby="pMes">
 <label class="monto">$ <input type="number" id="montoMes" inputmode="decimal" min="2" step="1" value="2" aria-label="Monto mensual en dólares, mínimo 2"> al mes</label>
-<button id="pagoMes" class="pagoMes">Apoyar cada mes</button>
+<button id="pagoMes" class="pagoMes">Pagar cada mes</button>
 </div>
 <p style="font-size:14px;color:var(--mut)">El mínimo es $2 al mes. Lo cancelas cuando quieras.</p>
 <p id="pagoInfo" role="status" style="color:var(--mut);margin-top:8px"></p>
@@ -739,7 +739,7 @@ function showHome(){
 }
 $('homeBtn').onclick=()=>{if(history.state&&history.state.view==='reader')history.back();else showHome()};
 $('resumeBtn').onclick=()=>{const f=libGet()[0];if(f)openLib(f.id)};
-$('causaStrip').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'));const t=$('pUnico');t.setAttribute('tabindex','-1');t.scrollIntoView({block:'start'});t.focus();speakGuide('Elige cómo apoyar: pago único de 5, 10 o 15 dólares, o un apoyo mensual desde 2 dólares.')};
+$('causaStrip').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'));const t=$('pUnico');t.setAttribute('tabindex','-1');t.scrollIntoView({block:'start'});t.focus();speakGuide('Elige tu pago: único de 5, 10 o 15 dólares, o mensual desde 2 dólares.')};
 // El documento que estaba abierto antes de que existiera la biblioteca pasa a ella
 async function initLib(){
   try{if(!libGet().length){const r=await (await caches.open('lector-ultimo')).match('ultimo');
@@ -751,10 +751,10 @@ function isDark(){const t=document.documentElement.dataset.theme;return t?t==='d
 function themeLabel(){const d=isDark();$('themeBtn').textContent=d?'☀':'☾';$('themeBtn').setAttribute('aria-label',d?'Cambiar a pantalla clara':'Cambiar a pantalla oscura')}
 $('themeBtn').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;store('tema',t);themeLabel();speakGuide(t==='dark'?'Pantalla oscura.':'Pantalla clara.')};
 themeLabel();matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',themeLabel);
-$('causaBtn').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'),$('menu'));speakGuide('Apoya la causa. Aquí está quiénes somos, la causa y las opciones de apoyo.')};
+$('causaBtn').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'),$('menu'));speakGuide('Apoya la causa. Aquí está quiénes somos, la causa y las opciones de pago.')};
 $('cClose').onclick=()=>$('causa').close();
-document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{const t='Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer apoyar.';$('pagoInfo').textContent=t;speakGuide(t)});
-$('pagoMes').onclick=()=>{const v=parseFloat(String($('montoMes').value).replace(',','.'));let t;if(!(v>=2))t='El mínimo es $2 al mes.';else t='Gracias. El apoyo mensual de $'+v+' estará disponible pronto, cuando la app esté en Google Play.';$('pagoInfo').textContent=t;speakGuide(t.replace('$2','2 dólares').replace('$'+v,v+' dólares'))};
+document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{const t='Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer sumarte.';$('pagoInfo').textContent=t;speakGuide(t)});
+$('pagoMes').onclick=()=>{const v=parseFloat(String($('montoMes').value).replace(',','.'));let t;if(!(v>=2))t='El mínimo es $2 al mes.';else t='Gracias. El pago mensual de $'+v+' estará disponible pronto, cuando la app esté en Google Play.';$('pagoInfo').textContent=t;speakGuide(t.replace('$2','2 dólares').replace('$'+v,v+' dólares'))};
 const WEB_URL='https://alansolanoamoros.github.io/lector/web/';
 function abrirWeb(){window.open(WEB_URL,'_blank','noopener')}
 $('webBtn').onclick=abrirWeb;$('webMenu').onclick=abrirWeb;
