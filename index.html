@@ -516,10 +516,11 @@ async function loadLast(){try{const r=await (await caches.open('lector-ultimo'))
 
 // Compartir la app. Cuando esté en Google Play, cambiar APP_URL por el enlace de la tienda.
 const APP_URL=new URL('./',location.href).href;
-const SHARE_MSG='Uso Ignoto Lector para escuchar mis PDF y Word mientras manejo. Es gratis.';
+const SHARE_MSG='Uso Ignoto Lector para escuchar mis PDF, Word y libros mientras manejo o descanso. Es gratis, y parte del beneficio recaudado apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual.';
+const SHARE_URL=new URL('app/',APP_URL).href;
 $('share').onclick=async()=>{
-  if(navigator.share){try{await navigator.share({title:'Ignoto Lector',text:SHARE_MSG,url:APP_URL})}catch(e){}return}
-  location.href='https://wa.me/?text='+encodeURIComponent(SHARE_MSG+' '+APP_URL);
+  if(navigator.share){try{await navigator.share({title:'Ignoto Lector',text:SHARE_MSG,url:SHARE_URL})}catch(e){}return}
+  location.href='https://wa.me/?text='+encodeURIComponent(SHARE_MSG+' '+SHARE_URL);
 };
 // LinkedIn no deja que una app escriba la publicación: se copia un texto sugerido para pegar, y LinkedIn muestra la tarjeta de vista previa de la página.
 const LI_MSG='Les comparto Ignoto Lector, una app gratuita que lee en voz alta tus PDF, Word y libros digitales. Me sirve para aprovechar el tiempo en el tráfico. Además, parte de su beneficio recaudado apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual. La pueden usar desde el enlace de abajo.';
