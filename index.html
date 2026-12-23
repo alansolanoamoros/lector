@@ -102,8 +102,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <h2 class="libTit">Mi biblioteca</h2>
 <p id="libEmpty">Aquí aparecerán los documentos que abras, con cuánto llevas de cada uno.</p>
 <ul id="lib"></ul>
-<div id="toast" role="alert" hidden></div>
-<p id="libAviso" class="libAviso" hidden>Con el botón de compartir lo envías por WhatsApp o correo. Comparte solo documentos tuyos o de libre uso, para respetar a sus autores.</p>
 <section class="causaCard" aria-labelledby="causaTit">
 <h2 id="causaTit">Leer abre mundos</h2>
 <p>Con tu apoyo, más niñas y niños con dificultades para leer, y más personas con discapacidad visual, pueden disfrutar de los libros.</p>
@@ -123,9 +121,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <div class="prog" id="prog" role="progressbar" aria-label="Avance de la lectura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="bar"><span id="pbar"></span></div><span id="ptxt">0 % leído</span></div>
 <div class="row"><button id="prev" aria-label="Atrás, retrocede una frase">Atrás</button><button id="play">Escuchar</button><button id="next" aria-label="Adelante, avanza una frase">Adelante</button></div>
 <div class="speed"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" aria-label="Velocidad de lectura" min="0.6" max="2" step="0.1" value="1"></div>
-<div class="row"><button id="chap" disabled>Capítulos</button><select id="pitch" aria-label="Estilo de voz" hidden><option value="1|1" selected>Voz normal</option></select><select id="voice" aria-label="Voz de lectura"></select></div>
+<div class="row"><button id="chap" disabled>Capítulos</button><button id="shareDoc" class="libShare" aria-label="Compartir documento por WhatsApp, correo u otra app" title="Compartir documento" disabled></button><select id="pitch" aria-label="Estilo de voz" hidden><option value="1|1" selected>Voz normal</option></select><select id="voice" aria-label="Voz de lectura"></select></div>
 <p class="firma">Creado por Alan y Matías Solano</p>
 </footer>
+<div id="toast" role="alert" hidden></div>
 <div id="drop" hidden>Suelta aquí tu documento</div>
 <dialog id="menu" aria-labelledby="mTit">
 <div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="mTit" tabindex="-1">Menú</h1></div>
@@ -335,11 +334,23 @@ function split(text){
   }
   return out;
 }
+// Algunos archivos de WhatsApp llegan sin extensión (DOC-…-WA0051.); se reconoce el tipo por sus primeros bytes.
+const TIPOS={pdf:'application/pdf',txt:'text/plain',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',epub:'application/epub+zip'};
+function tipoReal(buf){
+  const u=new Uint8Array(buf,0,Math.min(buf.byteLength,65536)),head=new TextDecoder('latin1').decode(u);
+  if(head.startsWith('%PDF'))return'pdf';
+  if(head.startsWith('PK')){if(head.includes('mimetypeapplication/epub+zip'))return'epub';if(head.includes('word/')||head.includes('[Content_Types].xml'))return'docx';return''}
+  if(!/[\x00-\x08\x0E-\x1F]/.test(head.slice(0,2048)))return'txt';
+  return'';
+}
+let curFile=null;
 async function openFile(f,resumed){
   if(!f)return;
   stop(); const mine=++loadId; parts=[];spans=[];$('doc').replaceChildren();$('chap').disabled=true; say('Abriendo '+f.name);
   try{
     const buf=await f.arrayBuffer(); let blocks;
+    if(!/\.(pdf|docx|epub|txt)$/i.test(f.name)){const ext=tipoReal(buf);if(ext){const viejo=f.name+':'+f.size;f=new File([buf],f.name.replace(/\.$/,'')+'.'+ext,{type:TIPOS[ext]});
+      if(libGet().some(x=>x.id===viejo)){libSet(libGet().filter(x=>x.id!==viejo));caches.open('lector-biblio').then(c=>c.delete(libKey(viejo))).catch(()=>{})}}}
     if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')blocks=await pdfBlocks(buf);
     else if(/\.docx$/i.test(f.name)||f.type.includes('wordprocessingml'))blocks=await docxBlocks(buf);
     else if(/\.epub$/i.test(f.name)||f.type==='application/epub+zip')blocks=await epubBlocks(buf);
@@ -361,7 +372,7 @@ async function openFile(f,resumed){
     $('chap').disabled=!heads.length;
     mark();
     meta();
-    curId=f.name+':'+f.size;addToLib(f,curId);showReader();progress();
+    curId=f.name+':'+f.size;curFile=f;$('shareDoc').disabled=false;addToLib(f,curId);showReader();progress();
     if(resumed)say('Seguimos con '+f.name+' donde te quedaste. Toca Escuchar.');
     else say(f.name+'. Toca Escuchar o una frase para empezar ahí.');
   }catch(err){say(err&&err.message===PROTEGIDO?PROTEGIDO:'No pude abrir el archivo. Prueba con otro o revisa que no tenga contraseña.')}
@@ -660,43 +671,43 @@ async function openLib(id){
 }
 // Aviso visible unos segundos en el inicio (el texto de estado está oculto ahí) y hablado si la guía está activa
 let toastT=0;function aviso(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,8000);el.onclick=()=>el.hidden=true;say(t)}
-// Compartir un documento de la biblioteca con el menú del celular (WhatsApp, correo...). Si el celular no lo permite, se descarga.
-async function shareLib(id){
-  try{const r=await (await caches.open('lector-biblio')).match(libKey(id));
-    if(!r){aviso('Ya no tengo guardado ese documento. Ábrelo de nuevo con Abrir documento.');return}
-    const nom=decodeURIComponent(r.headers.get('x-name')),tipos={pdf:'application/pdf',txt:'text/plain',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',epub:'application/epub+zip'};
-    const f=new File([await r.blob()],nom,{type:tipos[(nom.split('.').pop()||'').toLowerCase()]||r.headers.get('content-type')||'application/octet-stream'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){
-      try{await navigator.share({files:[f],title:sinExt(f.name)});aviso('Listo. Recuerda compartir solo documentos tuyos o de libre uso.')}
-      catch(e){if(e.name==='NotAllowedError')aviso('El celular no dejó abrir el menú Compartir. Toca el ícono de compartir otra vez.');else if(e.name!=='AbortError')aviso('No pude compartir '+sinExt(f.name)+'. Puede ser muy pesado para enviarlo así; prueba adjuntándolo desde WhatsApp.')}
-    }else{
-      const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-      aviso((/\.(docx|epub)$/i.test(f.name)?'Los archivos '+(/\.epub$/i.test(f.name)?'EPUB':'Word')+' no se pueden compartir directo desde la app':'El celular no deja compartir este archivo desde la app')+', así que guardé '+sinExt(f.name)+' en Descargas. Para enviarlo, en WhatsApp toca adjuntar, luego Documento, y elígelo ahí.')}
-  }catch(e){aviso('No pude compartir ese documento.')}
-}
 async function delLib(id){
   const x=libGet().find(x=>x.id===id);if(!x||!confirm('¿Quitar "'+x.name+'" de tu biblioteca? El archivo original sigue en tu celular.'))return;
   libSet(libGet().filter(y=>y.id!==id));try{await (await caches.open('lector-biblio')).delete(libKey(id))}catch(e){}
   renderHome();say('Quitado de tu biblioteca.');
 }
 const fecha=t=>new Date(t).toLocaleDateString('es',{day:'numeric',month:'short'});
-const sinExt=n=>n.replace(/\.(pdf|docx|epub|txt)$/i,'');
+const sinExt=n=>n.replace(/\.(pdf|docx|epub|txt)$/i,'').replace(/\.$/,'');
 const ICO_COMPARTIR='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/></g><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>',ICO_QUITAR='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// Compartir el documento abierto con el menú del celular (WhatsApp, correo...). Si el celular no lo permite, se descarga.
+$('shareDoc').innerHTML=ICO_COMPARTIR;
+$('shareDoc').onclick=()=>{if(curFile)shareFile(curFile)};
+async function shareFile(f){
+  try{
+    if(!/\.(pdf|docx|epub|txt)$/i.test(f.name)){const ext=tipoReal(await f.arrayBuffer());if(ext)f=new File([f],f.name.replace(/\.$/,'')+'.'+ext,{type:TIPOS[ext]})}
+    const ext=(f.name.split('.').pop()||'').toLowerCase();if(TIPOS[ext]&&f.type!==TIPOS[ext])f=new File([f],f.name,{type:TIPOS[ext]});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f],title:sinExt(f.name)});aviso('Listo. Recuerda compartir solo documentos tuyos o de libre uso, para respetar a sus autores.');return}
+      catch(e){if(e.name==='AbortError')return;if(e.name!=='NotAllowedError'){aviso('No pude compartir '+sinExt(f.name)+'. Puede ser muy pesado para enviarlo así; prueba adjuntándolo desde WhatsApp.');return}}
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    aviso((/\.(docx|epub)$/i.test(f.name)?'Los archivos '+(/\.epub$/i.test(f.name)?'EPUB':'Word')+' no se pueden compartir directo desde la app':'El celular no deja compartir este archivo desde la app')+', así que guardé '+sinExt(f.name)+' en Descargas. Para enviarlo, en WhatsApp toca adjuntar, luego Documento, y elígelo ahí. Comparte solo documentos tuyos o de libre uso.');
+  }catch(e){aviso('No pude compartir ese documento.')}
+}
 function renderHome(){
   const l=libGet(),first=l[0];
   $('resumeBtn').hidden=!first;
   if(first){$('resumeName').textContent=sinExt(first.name);$('resumeFill').style.width=(first.pct||0)+'%';$('resumePct').textContent=(first.pct||0)+' % leído';
     $('resumeBtn').setAttribute('aria-label','Seguir escuchando '+sinExt(first.name)+', '+(first.pct||0)+' por ciento leído')}
-  $('libEmpty').hidden=l.length>0;$('libAviso').hidden=!l.length;
+  $('libEmpty').hidden=l.length>0;
   $('lib').replaceChildren(...l.map(x=>{
-    const li=document.createElement('li'),b=document.createElement('button'),c=document.createElement('button'),d=document.createElement('button');
+    const li=document.createElement('li'),b=document.createElement('button'),d=document.createElement('button');
     b.className='libItem';b.setAttribute('aria-label',sinExt(x.name)+', '+(x.pct||0)+' por ciento leído');
     b.innerHTML='<span class="libName"></span><span class="libMeta"><span class="libBar"><span></span></span><span class="libP"></span></span>';
     b.querySelector('.libName').textContent=sinExt(x.name);b.querySelector('.libBar span').style.width=(x.pct||0)+'%';b.querySelector('.libP').textContent=((x.name.match(/\.(pdf|docx|epub|txt)$/i)||[,''])[1].toUpperCase().replace('DOCX','WORD')+' · ').replace(/^ · /,'')+(x.pct||0)+' % · '+fecha(x.at);
     b.onclick=()=>openLib(x.id);
     d.className='libDel';d.innerHTML=ICO_QUITAR;d.title='Quitar de la biblioteca';d.setAttribute('aria-label','Quitar '+sinExt(x.name)+' de la biblioteca');d.onclick=()=>delLib(x.id);
-    c.className='libShare';c.innerHTML=ICO_COMPARTIR;c.title='Compartir documento';c.setAttribute('aria-label','Compartir el documento '+sinExt(x.name)+' por WhatsApp, correo u otra app');c.onclick=()=>shareLib(x.id);
-    li.append(b,c,d);return li}));
+    li.append(b,d);return li}));
   if($('reader').hidden)$('status').textContent=first?'Toca Seguir escuchando para continuar con '+sinExt(first.name)+', o abre otro documento.':'Elige un documento. Se procesa en tu celular.';
 }
 function showReader(){
