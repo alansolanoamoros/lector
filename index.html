@@ -523,7 +523,7 @@ function ponerCaratula(){
     art.innerHTML=`<video src="${nom}.mp4" poster="${nom}.jpg" muted playsinline autoplay preload="auto" disablepictureinpicture></video>`;
     caratulaVideo=art.querySelector('video');
     caratulaVideo.onerror=()=>animar(RESPALDO[o.v]);
-    caratulaVideo.loop=guideOn(); // con la guía activa la carátula espera un toque, así que el video se repite
+    caratulaVideo.loop=true; // el video se repite hasta que la persona toque para entrar
     const p=caratulaVideo.play();if(p&&p.catch)p.catch(()=>{});
   }else animar(o.a);
   $('guia').classList.add('conArte');$('gIcon').hidden=true;
@@ -557,18 +557,16 @@ else{showGuide(true);
 if(guideOn())$('gStart').focus();
 else{$('gStart').textContent='Toca para entrar';$('gStart').setAttribute('aria-label','Entrar');
   const cerrar=()=>{if(repaso)return;if(!guideOn()||!firstRun)showGuide(false)};
-  // Con video, la carátula dura lo que el video (unos 10 s) para invitar a detenerse; un toque la salta.
-  if(caratulaVideo){caratulaVideo.addEventListener('ended',cerrar);setTimeout(()=>{if(!caratulaVideo||caratulaVideo.error||caratulaVideo.paused&&caratulaVideo.currentTime<.1)cerrar()},4000);setTimeout(cerrar,12000)}
-  else setTimeout(cerrar,2600)}}
+  // Con video, la carátula queda en bucle hasta que la persona toque para entrar; sin video (respaldo) pasa sola.
+  if(!caratulaVideo)setTimeout(cerrar,2600)}}
 
-// Volver a ver la carátula desde el inicio, sin recargar: muestra el siguiente video y se cierra al terminar o con un toque.
+// Volver a ver la carátula desde el inicio, sin recargar: muestra el siguiente video en bucle hasta un toque.
 $('verCar').onclick=()=>{
   ponerCaratula();repaso=true;
   $('gChoice').hidden=true;$('gStart').hidden=false;
   $('gStart').textContent='Toca para volver';$('gStart').setAttribute('aria-label','Volver al inicio');
   showGuide(true);$('gStart').focus();
-  if(caratulaVideo){caratulaVideo.loop=false;caratulaVideo.currentTime=0;const p=caratulaVideo.play();if(p&&p.catch)p.catch(()=>{});
-    caratulaVideo.addEventListener('ended',()=>{if(repaso)$('gStart').onclick()},{once:true})}
+  if(caratulaVideo){caratulaVideo.loop=true;caratulaVideo.currentTime=0;const p=caratulaVideo.play();if(p&&p.catch)p.catch(()=>{})}
 };
 
 // Pantalla Apoya la causa: los pagos se activarán con Google Play; por ahora solo avisan.
