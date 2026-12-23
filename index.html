@@ -439,14 +439,16 @@ $('share').onclick=async()=>{
 $('li').onclick=()=>window.open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(APP_URL),'_blank','noopener');
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
-// Archivo recibido desde el botón Compartir de Android
-if(!new URLSearchParams(location.search).has('shared'))setTimeout(initLib);else setTimeout(renderHome);
-if(new URLSearchParams(location.search).has('shared'))(async()=>{
+// Archivo recibido desde el botón Compartir de Android (WhatsApp, correo, Drive): se abre y queda guardado en Mi biblioteca, sin buscar en carpetas
+const COMPARTIDO=new URLSearchParams(location.search).has('shared');
+if(!COMPARTIDO)setTimeout(initLib);else setTimeout(renderHome);
+if(COMPARTIDO)(async()=>{
   const c=await caches.open('lector-share'), r=await c.match('shared-file');
   if(!r)return;
   await c.delete('shared-file');
   history.replaceState(null,'','./');
   await openFile(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}));
+  if(!$('reader').hidden)say('Recibí '+docName+'. Ya quedó guardado en Mi biblioteca. Toca Escuchar para oírlo.');
 })();
 
 // Guía por voz para personas que no ven: sonido de apertura, bienvenida hablada la primera vez y avisos hablados.
@@ -549,13 +551,15 @@ $('guideBtn').onchange=()=>{const on=$('guideBtn').checked;store('guia',on?'si':
 guideLabel();
 // Carátula al abrir: con la guía activa espera un toque en cualquier parte; sin guía pasa sola, sin sonido.
 $('guia').onclick=e=>{if(e.target.closest('#gChoice'))return;if(!$('gStart').hidden)$('gStart').onclick()};
-showGuide(true);
+// Si el libro llegó por Compartir, se salta la carátula para ir directo al libro.
+if(COMPARTIDO){started=true;$('gArt').querySelector('video')?.pause()}
+else{showGuide(true);
 if(guideOn())$('gStart').focus();
 else{$('gStart').textContent='Toca para entrar';$('gStart').setAttribute('aria-label','Entrar');
   const cerrar=()=>{if(repaso)return;if(!guideOn()||!firstRun)showGuide(false)};
   // Con video, la carátula dura lo que el video (unos 10 s) para invitar a detenerse; un toque la salta.
   if(caratulaVideo){caratulaVideo.addEventListener('ended',cerrar);setTimeout(()=>{if(!caratulaVideo||caratulaVideo.error||caratulaVideo.paused&&caratulaVideo.currentTime<.1)cerrar()},4000);setTimeout(cerrar,12000)}
-  else setTimeout(cerrar,2600)}
+  else setTimeout(cerrar,2600)}}
 
 // Volver a ver la carátula desde el inicio, sin recargar: muestra el siguiente video y se cierra al terminar o con un toque.
 $('verCar').onclick=()=>{
