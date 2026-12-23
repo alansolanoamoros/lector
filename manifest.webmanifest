@@ -32,8 +32,12 @@
      "accept": [
       "application/pdf",
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/epub+zip",
+      "text/plain",
       ".pdf",
-      ".docx"
+      ".docx",
+      ".epub",
+      ".txt"
      ]
     }
    ]
