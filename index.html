@@ -429,7 +429,7 @@ async function openFile(f,resumed){
     const paras=blocks.map(b=>({h:b.h,s:b.h?[b.t]:split(b.t)}));
     parts=paras.flatMap(p=>p.s);
     if(!parts.length)return say(tr('No es posible leer este PDF porque sus páginas son imágenes escaneadas, sin texto. Prueba con un PDF que tenga texto, un Word o un EPUB.'));
-    curFp=huella(buf);const rec=recGet()[curFp]||{};
+    curFp=huella(buf);const recs=recGet(),rec=recs[curFp]||recs['id:'+f.name+':'+f.size]||{};
     key='pos:'+f.name+':'+f.size; i=Math.min(store(key)!=null?+store(key):(rec.pos||0),parts.length-1);
     docTitle=limpiaTitulo(docTitle)||limpiaTitulo((blocks.slice(0,12).find(b=>b.h)||{}).t)||limpiaTitulo(blocks[0]&&blocks[0].t.length<=80?blocks[0].t:'');
     detected=detectLang(parts); $('voice').value=store('vozdoc:'+key)||''; loadVoices();
@@ -825,7 +825,7 @@ function pedirNombre(id,modo){
 function guardarNombre(id,t){
   const l=libGet(),x=l.find(y=>y.id===id);if(!x)return;
   t=String(t||'').replace(/\s+/g,' ').trim().slice(0,120);if(t===sinExt(x.name))t='';
-  x.title=t;libSet(l);if(x.fp)recSet(x.fp,{t});
+  x.title=t;libSet(l);recSet(x.fp||'id:'+id,{t});
   if(id===curId){docName=nom(x);if(ms)ms.metadata=null;meta()}
   renderHome();say(tr('Nombre guardado: {0}.',nom(x)));
 }
