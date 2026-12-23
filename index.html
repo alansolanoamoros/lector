@@ -644,6 +644,7 @@ const libGet=()=>{try{return JSON.parse(localStorage.getItem('biblio')||'[]')}ca
 const libSet=l=>store('biblio',JSON.stringify(l));
 const libKey=id=>new URL('biblio/'+encodeURIComponent(id),location.href).href;
 async function addToLib(f,id){
+  try{navigator.storage?.persist?.()}catch(e){} // pide al celular que no borre la biblioteca cuando le falta espacio
   const all=libGet(),old=all.find(x=>x.id===id),l=all.filter(x=>x.id!==id);
   l.unshift({id,name:f.name,pct:old?old.pct:0,at:Date.now()});
   const drop=l.splice(20);libSet(l);
