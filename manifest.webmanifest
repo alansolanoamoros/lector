@@ -1,6 +1,6 @@
 {
- "name": "Lector en voz alta",
- "short_name": "Lector",
+ "name": "Ignoto Lector",
+ "short_name": "Ignoto Lector",
  "lang": "es",
  "start_url": "./",
  "scope": "./",

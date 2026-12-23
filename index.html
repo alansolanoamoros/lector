@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lector en voz alta</title>
+<title>Ignoto Lector</title>
 <meta name="description" content="App gratuita que lee en voz alta tus PDF, Word, EPUB y textos. Parte de lo recaudado apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Lector en voz alta">
+<meta property="og:title" content="Ignoto Lector">
 <meta property="og:description" content="Escucha tus PDF, Word y libros mientras manejas o descansas. Gratis. Parte de lo recaudado apoya la lectura infantil y accesible.">
 <meta property="og:url" content="https://alansolanoamoros.github.io/lector/">
 <meta property="og:image" content="https://alansolanoamoros.github.io/lector/og-imagen.png">
@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#1f5fbf">
 <script>try{const t=localStorage.getItem('tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="icon-192.png">
-<meta name="claude:search" content="Lector en voz alta para el celular. Abre un archivo PDF, Word (.docx), EPUB o texto (.txt) y lo lee con la voz del teléfono, con pausa, velocidad, elección de voz y resaltado de la frase. Es un lector de documentos o texto a voz.">
+<meta name="claude:search" content="Ignoto Lector para el celular. Abre un archivo PDF, Word (.docx), EPUB o texto (.txt) y lo lee con la voz del teléfono, con pausa, velocidad, elección de voz y resaltado de la frase. Es un lector de documentos o texto a voz.">
 <style>
 :root{--bg:#f7f5ef;--card:#fff;--ink:#1d2330;--mut:#666d7a;--ac:#1f5fbf;--hl:#dbe8ff}
 @media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d2129;--ink:#eceef2;--mut:#9aa1ad;--ac:#7fb0ff;--hl:#263a5e}}
@@ -105,7 +105,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 </head>
 <body>
 <main>
-<header class="top"><button id="homeBtn" aria-label="Volver al inicio" hidden>←</button><h1>Lector en voz alta</h1><button id="themeBtn" aria-label="Cambiar a pantalla oscura">☾</button><button id="menuBtn" aria-label="Menú" aria-haspopup="dialog" aria-controls="menu">☰</button></header>
+<header class="top"><button id="homeBtn" aria-label="Volver al inicio" hidden>←</button><h1>Ignoto Lector</h1><button id="themeBtn" aria-label="Cambiar a pantalla oscura">☾</button><button id="menuBtn" aria-label="Menú" aria-haspopup="dialog" aria-controls="menu">☰</button></header>
 <section id="home" aria-label="Inicio">
 <button id="resumeBtn" class="resume" hidden><span class="rTit">Seguir escuchando</span><span id="resumeName"></span><span class="rBar"><span id="resumeFill"></span></span><span id="resumePct"></span></button>
 <label class="open" for="file" aria-label="Abrir documento: PDF, Word, EPUB o texto">Abrir documento</label>
@@ -152,7 +152,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 </dialog>
 <div id="guia" role="dialog" aria-modal="true" aria-labelledby="gTit" hidden>
 <div id="gArt" aria-hidden="true"></div><img id="gIcon" src="icon-192.png" alt="" width="96" height="96" style="align-self:center;border-radius:22px">
-<h2 id="gTit">Lector en voz alta</h2>
+<h2 id="gTit">Ignoto Lector</h2>
 <p id="gSub" style="text-align:center;color:var(--mut)">Tus lecturas, en voz alta</p>
 <button id="gStart" class="big">Toca en cualquier parte para empezar</button>
 <div id="gChoice" hidden>
@@ -164,7 +164,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <dialog id="causa" aria-labelledby="cTit">
 <div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="cTit" tabindex="-1">Apoya la causa</h1></div>
 <h2>Quiénes somos</h2>
-<p>Lector en voz alta es un proyecto de Alan Solano, docente universitario en Lima, para que estudiantes, docentes y personas que se cansan de leer en pantalla puedan escuchar sus documentos.</p>
+<p>Ignoto Lector es un proyecto de Alan Solano, docente universitario en Lima, para que estudiantes, docentes y personas que se cansan de leer en pantalla puedan escuchar sus documentos.</p>
 <h2>La causa</h2>
 <p>Parte de lo que se recibe irá a instituciones peruanas que acompañan a niñas y niños con dificultades para leer y a personas con discapacidad visual. Las instituciones aliadas se anunciarán cuando confirmen la alianza.</p>
 <h2>Cuánto se destina</h2>
@@ -472,7 +472,7 @@ function meta(){
   if(!ms||!window.MediaMetadata||!docName)return;
   const title=chapterAt(i)||docName;
   if(ms.metadata&&ms.metadata.title===title)return;
-  ms.metadata=new MediaMetadata({title,artist:docName,album:'Lector en voz alta',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+  ms.metadata=new MediaMetadata({title,artist:docName,album:'Ignoto Lector',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
 }
 if(ms){
   const h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
@@ -507,13 +507,13 @@ async function loadLast(){try{const r=await (await caches.open('lector-ultimo'))
 
 // Compartir la app. Cuando esté en Google Play, cambiar APP_URL por el enlace de la tienda.
 const APP_URL=new URL('./',location.href).href;
-const SHARE_MSG='Uso Lector en voz alta para escuchar mis PDF y Word mientras manejo. Es gratis.';
+const SHARE_MSG='Uso Ignoto Lector para escuchar mis PDF y Word mientras manejo. Es gratis.';
 $('share').onclick=async()=>{
-  if(navigator.share){try{await navigator.share({title:'Lector en voz alta',text:SHARE_MSG,url:APP_URL})}catch(e){}return}
+  if(navigator.share){try{await navigator.share({title:'Ignoto Lector',text:SHARE_MSG,url:APP_URL})}catch(e){}return}
   location.href='https://wa.me/?text='+encodeURIComponent(SHARE_MSG+' '+APP_URL);
 };
 // LinkedIn no deja que una app escriba la publicación: se copia un texto sugerido para pegar, y LinkedIn muestra la tarjeta de vista previa de la página.
-const LI_MSG='Les comparto Lector en voz alta, una app gratuita que lee en voz alta tus PDF, Word y libros digitales. Me sirve para aprovechar el tiempo en el tráfico. Además, parte de lo que recauda apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual. Pueden descargarla en '+APP_URL;
+const LI_MSG='Les comparto Ignoto Lector, una app gratuita que lee en voz alta tus PDF, Word y libros digitales. Me sirve para aprovechar el tiempo en el tráfico. Además, parte de lo que recauda apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual. Pueden descargarla en '+APP_URL;
 $('li').onclick=()=>{
   let ok=false;try{navigator.clipboard?.writeText(LI_MSG).then(()=>{},()=>{});ok=!!navigator.clipboard}catch(e){}
   window.open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(APP_URL),'_blank','noopener');
@@ -553,7 +553,7 @@ function chime(){
       o.connect(g).connect(a.destination);o.start(t+d);o.stop(t+d+.4)});
     setTimeout(()=>a.close(),900)}catch(e){}
 }
-const WELCOME='Hola, bienvenido a Lector en voz alta. Esta app lee en voz alta tus archivos PDF y Word. '+
+const WELCOME='Hola, bienvenido a Ignoto Lector. Esta app lee en voz alta tus archivos PDF y Word. '+
  'En el inicio están el botón Seguir escuchando, el botón Abrir documento, para PDF, Word, EPUB o texto, y tu biblioteca con los documentos que abriste. Arriba a la derecha están el cambio de pantalla clara u oscura y el botón Menú. Cuando lees, abajo están los botones Atrás, Escuchar y Adelante; más abajo, la velocidad, los capítulos y la voz; y arriba a la izquierda, la flecha para volver al inicio. '+
  'En el Menú están el temporizador, probar la voz, la guía por voz, compartir y Apoya la causa. '+
  'Cuando vuelvas, la app sigue donde te quedaste. Mientras esté activa la guía, te iré diciendo lo que pasa. '+
