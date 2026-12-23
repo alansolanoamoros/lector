@@ -44,7 +44,7 @@ html.noscroll,html.noscroll body{overflow:hidden}dialog{overscroll-behavior:cont
 #lib{list-style:none;padding:0;margin:0 0 12px}#lib li{display:flex;gap:8px;margin-bottom:8px}
 .libItem{flex:1;text-align:left;padding:8px 12px}.libName{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .libMeta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}.libBar{flex:1;height:5px;border-radius:3px;background:var(--hl);overflow:hidden}.libBar span{display:block;height:100%;background:var(--ac)}
-.libDel,.libShare{flex:0 0 auto;padding:0 10px;font-size:14px}.libAviso{font-size:14px;color:var(--mut,#888);margin:0 0 12px}
+.libDel,.libShare{flex:0 0 auto;padding:0 10px;font-size:14px}.libShare{max-width:104px;line-height:1.2;white-space:normal}.libAviso{font-size:14px;color:var(--mut,#888);margin:0 0 12px}
 #home:not([hidden])~#status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .causaCard{margin:16px 0 8px;padding:18px 16px;background:var(--card);border:2px solid var(--ac);border-radius:16px;text-align:center}
 .verCar{display:block;margin:6px auto 12px;padding:10px 18px;min-height:44px;background:transparent;color:var(--ac);border:1px solid var(--ac);border-radius:22px;font-size:16px;flex:0 0 auto}
@@ -101,7 +101,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <h2 class="libTit">Mi biblioteca</h2>
 <p id="libEmpty">Aquí aparecerán los documentos que abras, con cuánto llevas de cada uno.</p>
 <ul id="lib"></ul>
-<p id="libAviso" class="libAviso" hidden>Con Compartir envías el libro por WhatsApp o correo. Comparte solo libros tuyos o de libre uso, para respetar a sus autores.</p>
+<p id="libAviso" class="libAviso" hidden>Con Compartir documento lo envías por WhatsApp o correo. Comparte solo documentos tuyos o de libre uso, para respetar a sus autores.</p>
 <section class="causaCard" aria-labelledby="causaTit">
 <h2 id="causaTit">Leer abre mundos</h2>
 <p>Con tu apoyo, más niñas y niños con dificultades para leer, y más personas con discapacidad visual, pueden disfrutar de los libros.</p>
@@ -605,13 +605,13 @@ async function openLib(id){
     if(!r){say('Ya no tengo guardado ese documento. Ábrelo de nuevo con Abrir PDF o Word.');return}
     await openFile(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}),true)}catch(e){say('No pude abrir ese documento.')}
 }
-// Compartir un libro de la biblioteca con el menú del celular (WhatsApp, correo...). Si el celular no lo permite, se descarga.
+// Compartir un documento de la biblioteca con el menú del celular (WhatsApp, correo...). Si el celular no lo permite, se descarga.
 async function shareLib(id){
   try{const r=await (await caches.open('lector-biblio')).match(libKey(id));
     if(!r){say('Ya no tengo guardado ese documento. Ábrelo de nuevo con Abrir PDF o Word.');return}
     const f=new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')||'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){
-      try{await navigator.share({files:[f],title:sinExt(f.name)});say('Listo. Recuerda compartir solo libros tuyos o de libre uso.')}
+      try{await navigator.share({files:[f],title:sinExt(f.name)});say('Listo. Recuerda compartir solo documentos tuyos o de libre uso.')}
       catch(e){if(e.name!=='AbortError')say('No pude abrir el menú Compartir. Intenta de nuevo.')}
     }else{
       const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
@@ -638,7 +638,7 @@ function renderHome(){
     b.querySelector('.libName').textContent=sinExt(x.name);b.querySelector('.libBar span').style.width=(x.pct||0)+'%';b.querySelector('.libP').textContent=(x.pct||0)+' % · '+fecha(x.at);
     b.onclick=()=>openLib(x.id);
     d.className='libDel';d.textContent='Quitar';d.setAttribute('aria-label','Quitar '+sinExt(x.name)+' de la biblioteca');d.onclick=()=>delLib(x.id);
-    c.className='libShare';c.textContent='Compartir';c.setAttribute('aria-label','Compartir el libro '+sinExt(x.name)+' por WhatsApp, correo u otra app');c.onclick=()=>shareLib(x.id);
+    c.className='libShare';c.textContent='Compartir documento';c.setAttribute('aria-label','Compartir el documento '+sinExt(x.name)+' por WhatsApp, correo u otra app');c.onclick=()=>shareLib(x.id);
     li.append(b,c,d);return li}));
   if($('reader').hidden)$('status').textContent=first?'Toca Seguir escuchando para continuar con '+sinExt(first.name)+', o abre otro documento.':'Elige un documento. Se procesa en tu celular.';
 }
