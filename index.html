@@ -110,7 +110,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 #guia{background:var(--txPapel),var(--bg)}
 #idiomaIni{position:fixed;inset:0;z-index:55;background:var(--txPapel),var(--bg);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px;max-width:640px;margin:auto}
 #ptr{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:25;background:var(--card);color:var(--ink);border:2px solid var(--ac);border-radius:999px;padding:6px 16px;font-size:15px;font-weight:600;box-shadow:0 4px 12px #0003;pointer-events:none}
-#idiomaIni[hidden]{display:none}#idiomaIni h2{text-align:center;font-size:24px;line-height:1.3;margin:0}
+#idiomaIni[hidden]{display:none}
+.libItem{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#nIn{display:block;width:100%;font:inherit;font-size:18px;padding:12px;margin:4px 0 6px;border:2px solid var(--ac);border-radius:10px;background:var(--bg);color:var(--ink)}
+.nMut{color:var(--mut);font-size:14px;margin:4px 0 8px}.nLbl{font-size:14px;font-weight:600}
+.nLink{display:block;width:100%;background:none;border:0;color:var(--ac);text-align:left;min-height:44px;padding:0;font-size:16px}
+.nBtns{display:flex;gap:10px;margin-top:12px}.nPri{background:var(--ac)!important;color:var(--bg)!important;border:0!important;font-weight:700}#idiomaIni h2{text-align:center;font-size:24px;line-height:1.3;margin:0}
 #iList{display:grid;grid-template-columns:1fr 1fr;gap:12px}#iList button{min-height:64px;font-size:20px;font-weight:700}#iList button.pri{grid-column:span 2;background:var(--ac);color:var(--bg);border:0}
 body:has(#home:not([hidden])){background:var(--txPuntos),var(--bg)}
 dialog{background:var(--txLino),var(--card)}
@@ -204,6 +209,15 @@ dialog{background:var(--txLino),var(--card)}
 <button id="webBtn" style="width:100%;margin:8px 0">Conoce la causa en nuestra página web</button>
 <button id="cClose" style="width:100%">Cerrar</button>
 </dialog>
+<dialog id="nombreDlg" aria-labelledby="nTit"><div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="nTit" tabindex="-1">Cambiar nombre</h1></div>
+<p id="nHint" class="nMut"></p>
+<label for="nIn" class="nLbl">Nombre del libro</label>
+<input id="nIn" type="text" maxlength="120" autocomplete="off" enterkeyhint="done">
+<p id="nOrig" class="nMut"></p>
+<button id="nPrev" class="nLink" type="button"></button>
+<button id="nFile" class="nLink" type="button">Usar el nombre del archivo</button>
+<div class="nBtns"><button id="nCancel" type="button">Cancelar</button><button id="nSave" type="button" class="nPri">Guardar</button></div>
+</dialog>
 <dialog id="toc" aria-labelledby="tTit"><div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="tTit" tabindex="-1">Capítulos</h1></div><div id="list"></div><button id="close">Cerrar</button></dialog>
 <script src="i18n.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -284,6 +298,7 @@ const isPageNo=t=>/^(p[aá]g(ina|\.)?\s*)?[-–]?\s*\d{1,4}(\s*(de|\/)\s*\d{1,4}
 
 async function pdfBlocks(buf){
   const pdf=await pdfjsLib.getDocument({data:buf}).promise, pages=[];
+  try{docTitle=(await pdf.getMetadata())?.info?.Title||''}catch(e){}
   for(let p=1;p<=pdf.numPages;p++){
     say(tr('Preparando el documento, {0}%',Math.round(p/pdf.numPages*100)),'prep');
     const c=await (await pdf.getPage(p)).getTextContent(), lines=[]; let t='',size=0,y=null;
@@ -319,6 +334,7 @@ async function pdfBlocks(buf){
   return out;
 }
 async function docxBlocks(buf){
+  try{const z=await zipFiles(buf),c=await z.read('docProps/core.xml');if(c)docTitle=new DOMParser().parseFromString(c,'application/xml').getElementsByTagNameNS('*','title')[0]?.textContent||''}catch(e){}
   const html=(await mammoth.convertToHtml({arrayBuffer:buf},{convertImage:mammoth.images.imgElement(()=>Promise.resolve({src:''}))})).value;
   const nodes=new DOMParser().parseFromString(html,'text/html').querySelectorAll('h1,h2,h3,h4,h5,h6,p,li');
   return [...nodes].filter(n=>!n.querySelector('p,li')).map(n=>{
@@ -361,6 +377,7 @@ async function epubBlocks(buf){
   const cont=await z.read('META-INF/container.xml');if(!cont)throw new Error('epub');
   const opfPath=xml(cont).getElementsByTagNameNS('*','rootfile')[0]?.getAttribute('full-path');
   const opf=xml(await z.read(opfPath)),base='http://x/'+opfPath.replace(/[^/]*$/,'');
+  docTitle=opf.getElementsByTagNameNS('*','title')[0]?.textContent||'';
   const items={};for(const it of opf.getElementsByTagNameNS('*','item'))items[it.getAttribute('id')]=it.getAttribute('href');
   const blocks=[];
   for(const ref of opf.getElementsByTagNameNS('*','itemref')){
@@ -395,10 +412,10 @@ function tipoReal(buf){
   if(!/[\x00-\x08\x0E-\x1F]/.test(head.slice(0,2048)))return'txt';
   return'';
 }
-let curFile=null;
+let curFile=null,docTitle='',curFp='';
 async function openFile(f,resumed){
   if(!f)return;
-  stop(); const mine=++loadId; parts=[];spans=[];$('doc').replaceChildren();$('chap').disabled=true; say(tr('Abriendo {0}',f.name),'open');
+  stop(); const mine=++loadId; parts=[];spans=[];$('doc').replaceChildren();$('chap').disabled=true; say(tr('Abriendo {0}',f.name),'open');docTitle='';
   try{
     const buf=await f.arrayBuffer(); let blocks;
     if(!/\.(pdf|docx|epub|txt)$/i.test(f.name)){const ext=tipoReal(buf);if(ext){const viejo=f.name+':'+f.size;f=new File([buf],f.name.replace(/\.$/,'')+'.'+ext,{type:TIPOS[ext]});
@@ -412,9 +429,13 @@ async function openFile(f,resumed){
     const paras=blocks.map(b=>({h:b.h,s:b.h?[b.t]:split(b.t)}));
     parts=paras.flatMap(p=>p.s);
     if(!parts.length)return say(tr('No es posible leer este PDF porque sus páginas son imágenes escaneadas, sin texto. Prueba con un PDF que tenga texto, un Word o un EPUB.'));
-    key='pos:'+f.name+':'+f.size; i=Math.min(+store(key)||0,parts.length-1);
+    curFp=huella(buf);const rec=recGet()[curFp]||{};
+    key='pos:'+f.name+':'+f.size; i=Math.min(store(key)!=null?+store(key):(rec.pos||0),parts.length-1);
+    docTitle=limpiaTitulo(docTitle)||limpiaTitulo((blocks.slice(0,12).find(b=>b.h)||{}).t)||limpiaTitulo(blocks[0]&&blocks[0].t.length<=80?blocks[0].t:'');
     detected=detectLang(parts); $('voice').value=store('vozdoc:'+key)||''; loadVoices();
-    spans=[];heads=[];docName=f.name.replace(/\.(pdf|docx|epub|txt)$/i,'');
+    spans=[];heads=[];
+    const nid=f.name+':'+f.size,oldE=libGet().find(x=>x.id===nid),known=!oldE&&rec.t?rec.t:'';
+    docName=(oldE&&oldE.title)||known||sinExt(f.name);
     for(const p of paras){
       const el=document.createElement(p.h?'h2':'p');
       for(const t of p.s){const n=spans.length,sp=document.createElement('span');sp.textContent=t+' ';sp.onclick=()=>go(n,true);el.append(sp);spans.push(sp);if(p.h)heads.push({t,n})}
@@ -424,15 +445,17 @@ async function openFile(f,resumed){
     $('chap').disabled=!heads.length;
     mark();
     meta();
-    curId=f.name+':'+f.size;curFile=f;$('shareDoc').disabled=false;addToLib(f,curId);showReader();progress();
-    if(resumed)say(tr('Seguimos con {0} donde te quedaste. Toca Escuchar.',f.name));
-    else say(tr('{0}. Toca Escuchar o una frase para empezar ahí.',f.name));
+    curId=nid;curFile=f;$('shareDoc').disabled=false;addToLib(f,curId,known);showReader();progress();
+    if(resumed)say(tr('Seguimos con {0} donde te quedaste. Toca Escuchar.',docName));
+    else say(tr('{0}. Toca Escuchar o una frase para empezar ahí.',docName));
+    if(known)aviso(tr('Ya conocía este archivo. Le puse el nombre que le diste, «{0}».',known));
+    else if(!oldE&&pareceCodigo(f.name))setTimeout(()=>pedirNombre(nid,'new'),400);
   }catch(err){say(err&&err.message===PROTEGIDO?PROTEGIDO:tr('No es posible abrir este archivo. Prueba con un PDF, Word, EPUB o texto que no tenga contraseña.'))}
 }
 $('file').onchange=async e=>{await openFile(e.target.files[0]);e.target.value=''};
 function mark(){
   spans.forEach((s,n)=>s.classList.toggle('on',n===i));
-  spans[i]?.scrollIntoView({block:'center'}); if(key)store(key,i);
+  spans[i]?.scrollIntoView({block:'center'}); if(key)store(key,i); if(curFp)recSet(curFp,{pos:i});
   progress();
 }
 // Avance de la lectura en porcentaje
@@ -734,10 +757,10 @@ let curId='';
 const libGet=()=>{try{return JSON.parse(localStorage.getItem('biblio')||'[]')}catch(e){return[]}};
 const libSet=l=>store('biblio',JSON.stringify(l));
 const libKey=id=>new URL('biblio/'+encodeURIComponent(id),location.href).href;
-async function addToLib(f,id){
+async function addToLib(f,id,known){
   try{navigator.storage?.persist?.()}catch(e){} // pide al celular que no borre la biblioteca cuando le falta espacio
   const all=libGet(),old=all.find(x=>x.id===id),l=all.filter(x=>x.id!==id);
-  l.unshift({id,name:f.name,pct:old?old.pct:0,at:Date.now()});
+  l.unshift({id,name:f.name,pct:old?old.pct:0,at:Date.now(),title:(old&&old.title)||known||'',fp:curFp||(old&&old.fp)||''});
   const drop=l.splice(20);libSet(l);
   try{const c=await caches.open('lector-biblio');for(const x of drop)await c.delete(libKey(x.id));
     if(!await c.match(libKey(id)))await c.put(libKey(id),new Response(f,{headers:{'content-type':f.type||'application/octet-stream','x-name':encodeURIComponent(f.name)}}))}catch(e){}
@@ -752,7 +775,7 @@ async function openLib(id){
 // Aviso visible unos segundos en el inicio (el texto de estado está oculto ahí) y hablado si la guía está activa
 function aviso(t){say(t);mostrar(t)}
 async function delLib(id){
-  const x=libGet().find(x=>x.id===id);if(!x||!confirm(tr('¿Quitar "{0}" de tu biblioteca? El archivo original sigue en tu celular.',x.name)))return;
+  const x=libGet().find(x=>x.id===id);if(!x||!confirm(tr('¿Quitar "{0}" de tu biblioteca? El archivo original sigue en tu celular.',nom(x))))return;
   libSet(libGet().filter(y=>y.id!==id));try{await (await caches.open('lector-biblio')).delete(libKey(id))}catch(e){}
   renderHome();say(tr('Quitado de tu biblioteca.'));
 }
@@ -774,21 +797,59 @@ async function shareFile(f){
     aviso(/\.(docx|epub)$/i.test(f.name)?tr('Los archivos {0} no se pueden compartir directo desde la app, así que guardé {1} en Descargas. Para enviarlo, en WhatsApp toca adjuntar, luego Documento, y elígelo ahí. Comparte solo documentos tuyos o de libre uso.',/\.epub$/i.test(f.name)?'EPUB':'Word',sinExt(f.name)):tr('El celular no deja compartir este archivo desde la app, así que guardé {0} en Descargas. Para enviarlo, en WhatsApp toca adjuntar, luego Documento, y elígelo ahí. Comparte solo documentos tuyos o de libre uso.',sinExt(f.name)));
   }catch(e){aviso(tr('No pude compartir ese documento.'))}
 }
+// Nombre de cada libro: el que puso la persona o, si no, el del archivo. Se recuerda por el contenido del archivo,
+// así que si se borra de la biblioteca y se vuelve a abrir, recupera su nombre y hasta dónde iba.
+const nom=x=>x.title||sinExt(x.name);
+function huella(buf){const u=new Uint8Array(buf,0,Math.min(buf.byteLength,65536));let h=2166136261;for(let k=0;k<u.length;k++){h^=u[k];h=Math.imul(h,16777619)}return buf.byteLength+'-'+(h>>>0).toString(36)}
+const recGet=()=>{try{return JSON.parse(localStorage.getItem('recuerdo')||'{}')}catch(e){return{}}};
+function recSet(fp,v){const r=recGet();r[fp]={...(r[fp]||{}),...v,at:Date.now()};const ks=Object.keys(r);if(ks.length>300)ks.sort((a,b)=>(r[a].at||0)-(r[b].at||0)).slice(0,ks.length-300).forEach(k=>delete r[k]);store('recuerdo',JSON.stringify(r))}
+function pareceCodigo(n){const b=sinExt(n).trim(),al=b.replace(/[^\p{L}\p{N}]/gu,''),dig=(al.match(/\d/g)||[]).length;
+  return !al||/WA\d{3,}/i.test(b)||/^(doc|docs|document|documento|archivo|file|scan|escaneo|escaneado|img|image|pdf|upload|download|descarga)[\s_\-.]*[\d\s_\-.()a-f]*$/i.test(b)||/^[0-9a-f_\-]{12,}$/i.test(b)||dig/al.length>=.4}
+function limpiaTitulo(t){t=String(t||'').replace(/^Microsoft (Word|PowerPoint) - /i,'').replace(/\.(pdf|docx?|epub|txt)$/i,'').replace(/\s+/g,' ').trim();
+  return t.length>=3&&t.length<=120&&!pareceCodigo(t)&&/\p{L}{2}/u.test(t)?t:''}
+function pedirNombre(id,modo){
+  const x=libGet().find(y=>y.id===id);if(!x||document.querySelector('dialog[open]'))return;
+  const nuevo=modo==='new',actual=nom(x),prop=nuevo?docTitle:actual;
+  $('nTit').textContent=nuevo?tr('¿Cómo se llama este libro?'):tr('Cambiar nombre');
+  $('nHint').hidden=!nuevo;$('nHint').textContent=docTitle?tr('Lo tomé del título del documento. Puedes dejarlo así o escribir otro.'):tr('Escribe un nombre que te ayude a reconocerlo.');
+  $('nIn').value=prop||'';$('nOrig').textContent=tr('Archivo original: {0}',x.name);
+  $('nPrev').hidden=nuevo;$('nPrev').textContent='↺ '+tr('Volver a «{0}»',actual);$('nPrev').onclick=()=>{$('nIn').value=actual;$('nIn').focus()};
+  $('nFile').onclick=()=>{guardarNombre(id,'');$('nombreDlg').close()};
+  $('nCancel').hidden=nuevo;$('nCancel').onclick=()=>$('nombreDlg').close();
+  $('nSave').textContent=nuevo?tr('Guardar en Mi biblioteca'):tr('Guardar');
+  $('nSave').onclick=()=>{guardarNombre(id,$('nIn').value);$('nombreDlg').close()};
+  $('nIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('nSave').click()}};
+  openDlg($('nombreDlg'),$('nTit'));setTimeout(()=>{$('nIn').focus();$('nIn').select()},60);
+  speakGuide($('nTit').textContent+' '+(prop||''));
+}
+function guardarNombre(id,t){
+  const l=libGet(),x=l.find(y=>y.id===id);if(!x)return;
+  t=String(t||'').replace(/\s+/g,' ').trim().slice(0,120);if(t===sinExt(x.name))t='';
+  x.title=t;libSet(l);if(x.fp)recSet(x.fp,{t});
+  if(id===curId){docName=nom(x);if(ms)ms.metadata=null;meta()}
+  renderHome();say(tr('Nombre guardado: {0}.',nom(x)));
+}
 function renderHome(){
   const l=libGet(),first=l[0];
   $('resumeBtn').hidden=!first;
-  if(first){$('resumeName').textContent=sinExt(first.name);$('resumeFill').style.width=(first.pct||0)+'%';$('resumePct').textContent=tr('{0} % leído',first.pct||0);
-    $('resumeBtn').setAttribute('aria-label',tr('Seguir escuchando {0}, {1} por ciento leído',sinExt(first.name),first.pct||0))}
+  if(first){$('resumeName').textContent=nom(first);$('resumeFill').style.width=(first.pct||0)+'%';$('resumePct').textContent=tr('{0} % leído',first.pct||0);
+    $('resumeBtn').setAttribute('aria-label',tr('Seguir escuchando {0}, {1} por ciento leído',nom(first),first.pct||0))}
   $('libEmpty').hidden=l.length>0;
   $('lib').replaceChildren(...l.map(x=>{
     const li=document.createElement('li'),b=document.createElement('button'),d=document.createElement('button');
-    b.className='libItem';b.setAttribute('aria-label',tr('{0}, {1} por ciento leído',sinExt(x.name),x.pct||0));
+    b.className='libItem';b.setAttribute('aria-label',tr('{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre.',nom(x),x.pct||0));
     b.innerHTML='<span class="libName"></span><span class="libMeta"><span class="libBar"><span></span></span><span class="libP"></span></span>';
-    b.querySelector('.libName').textContent=sinExt(x.name);b.querySelector('.libBar span').style.width=(x.pct||0)+'%';b.querySelector('.libP').textContent=((x.name.match(/\.(pdf|docx|epub|txt)$/i)||[,''])[1].toUpperCase().replace('DOCX','WORD')+' · ').replace(/^ · /,'')+(x.pct||0)+' % · '+fecha(x.at);
-    b.onclick=()=>openLib(x.id);
-    d.className='libDel';d.innerHTML=ICO_QUITAR;d.title=tr('Quitar de la biblioteca');d.setAttribute('aria-label',tr('Quitar {0} de la biblioteca',sinExt(x.name)));d.onclick=()=>delLib(x.id);
+    b.querySelector('.libName').textContent=nom(x);b.querySelector('.libBar span').style.width=(x.pct||0)+'%';b.querySelector('.libP').textContent=((x.name.match(/\.(pdf|docx|epub|txt)$/i)||[,''])[1].toUpperCase().replace('DOCX','WORD')+' · ').replace(/^ · /,'')+(x.pct||0)+' % · '+fecha(x.at);
+    let lpT=0,lpX=0,lpY=0,lpHecho=false;const abrirNombre=()=>{lpHecho=true;clearTimeout(lpT);try{navigator.vibrate?.(30)}catch(e){}pedirNombre(x.id,'edit')};
+    b.addEventListener('pointerdown',e=>{lpHecho=false;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);lpT=setTimeout(abrirNombre,550)});
+    b.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-lpX)>10||Math.abs(e.clientY-lpY)>10)clearTimeout(lpT)});
+    for(const t of ['pointerup','pointercancel','pointerleave'])b.addEventListener(t,()=>clearTimeout(lpT));
+    b.addEventListener('contextmenu',e=>{e.preventDefault();if(!lpHecho)abrirNombre()});
+    b.onclick=()=>{if(lpHecho){lpHecho=false;return}openLib(x.id)};
+    d.className='libDel';d.innerHTML=ICO_QUITAR;d.title=tr('Quitar de la biblioteca');d.setAttribute('aria-label',tr('Quitar {0} de la biblioteca',nom(x)));d.onclick=()=>delLib(x.id);
     li.append(b,d);return li}));
-  if($('reader').hidden)$('status').textContent=first?tr('Toca Seguir escuchando para continuar con {0}, o abre otro documento.',sinExt(first.name)):tr('Elige un documento. Se procesa en tu celular.');
+  if(l.length&&!store('pistaNombre')&&$('guia').hidden){store('pistaNombre','1');setTimeout(()=>mostrar(tr('Mantén presionado un libro para cambiarle el nombre.')),1200)}
+  if($('reader').hidden)$('status').textContent=first?tr('Toca Seguir escuchando para continuar con {0}, o abre otro documento.',nom(first)):tr('Elige un documento. Se procesa en tu celular.');
 }
 function showReader(){
   if(!$('reader').hidden)return;
