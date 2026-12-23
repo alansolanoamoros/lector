@@ -84,7 +84,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 
 /* Carátula animada: tres escenas que se turnan, sin personas reales */
 #gArt{align-self:center;width:min(78vw,300px);height:min(30vh,220px);perspective:600px}#gArt svg{width:100%;height:100%;overflow:visible}
-#guia.conArte #gStart{min-height:26vh;flex:0 0 auto}#gArt{flex:0 0 auto}
+#guia.conArte{justify-content:flex-start}#guia.conArte #gArt{margin-bottom:auto}#guia.conArte #gStart{min-height:24vh;flex:0 0 auto;margin-top:auto}#gArt{flex:0 0 auto}
 #gArt.vid{width:min(92vw,560px);height:auto;aspect-ratio:16/9;perspective:none}#gArt.vid video{display:block;width:100%;height:100%;object-fit:cover;border-radius:16px;background:#1b2340;box-shadow:0 6px 18px #0004}
 .pg{transform-box:fill-box;animation:abrir 1.1s ease-out both}.pg.l{transform-origin:right center}.pg.r{transform-origin:left center;animation-name:abrirR}
 @keyframes abrir{from{transform:scaleX(.05)}to{transform:scaleX(1)}}@keyframes abrirR{from{transform:scaleX(.05)}to{transform:scaleX(1)}}
@@ -120,7 +120,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <p class="montoNota">Aún no hay aportes, porque la app está en pruebas.</p>
 <button id="causaStrip" class="serParte">Quiero ser parte</button>
 </section>
-<button id="verCar" class="verCar" aria-label="Volver a ver la carátula con el video">▶ Ver la carátula</button>
+<button id="verCar" class="verCar" aria-label="Volver a ver la pantalla de Inicio con el video">▶ Ver inicio</button>
 </section>
 <input type="file" id="file" accept=".pdf,.docx,.epub,.txt,application/octet-stream,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip,text/plain">
 <p id="status" role="status">Elige un documento. Se procesa en tu celular.</p>
@@ -152,10 +152,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <button id="mClose">Cerrar</button>
 </dialog>
 <div id="guia" role="dialog" aria-modal="true" aria-labelledby="gTit" hidden>
-<div id="gArt" aria-hidden="true"></div><img id="gIcon" src="icon-192.png" alt="" width="96" height="96" style="align-self:center;border-radius:22px">
+<div id="gArt" aria-hidden="true"></div><img id="gIcon" src="icon-192.png" alt="" width="120" height="120" style="align-self:center;border-radius:26px;box-shadow:0 4px 14px #0003">
 <h2 id="gTit">Ignoto Lector</h2>
-<p id="gSub" style="text-align:center;color:var(--mut)">Tus lecturas, en voz alta</p>
-<button id="gStart" class="big">Toca en cualquier parte para empezar</button>
+<button id="gStart" class="big">Toca en cualquier parte para continuar</button>
 <div id="gChoice" hidden>
 <p>Si ves bien la pantalla, puedes desactivar la guía por voz. Siempre puedes volver a activarla en el Menú, arriba a la derecha, con el interruptor Guía por voz.</p>
 <button id="gKeep" class="big">Seguir con la guía por voz</button>
@@ -609,7 +608,7 @@ function ponerCaratula(){
     caratulaVideo.loop=true; // el video se repite hasta que la persona toque para entrar
     const p=caratulaVideo.play();if(p&&p.catch)p.catch(()=>{});
   }else animar(o.a);
-  $('guia').classList.add('conArte');$('gIcon').hidden=true;
+  $('guia').classList.add('conArte');
   const cubo=$('cubo');if(!cubo||cuboListo)return;cuboListo=true;
   const mover=(x,y)=>{cubo.classList.add('mov');cubo.style.transform=`rotateY(${x}deg) rotateX(${y}deg)`};
   addEventListener('deviceorientation',e=>{if(e.gamma==null)return;mover(Math.max(-35,Math.min(35,e.gamma)),Math.max(-25,Math.min(25,(e.beta||0)-45)))});
@@ -638,7 +637,7 @@ $('guia').onclick=e=>{if(e.target.closest('#gChoice'))return;if(!$('gStart').hid
 if(COMPARTIDO){started=true;$('gArt').querySelector('video')?.pause()}
 else{showGuide(true);
 if(guideOn())$('gStart').focus();
-else{$('gStart').textContent='Toca para entrar';$('gStart').setAttribute('aria-label','Entrar');
+else{$('gStart').textContent='Toca para continuar';$('gStart').setAttribute('aria-label','Continuar');
   const cerrar=()=>{if(repaso)return;if(!guideOn()||!firstRun)showGuide(false)};
   // Con video, la carátula queda en bucle hasta que la persona toque para entrar; sin video (respaldo) pasa sola.
   if(!caratulaVideo)setTimeout(cerrar,2600)}}
