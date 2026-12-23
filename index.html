@@ -17,7 +17,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5fbf">
 <script>try{const t=localStorage.getItem('tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icono-sombrero-192.png">
 <meta name="claude:search" content="Ignoto Lector para el celular. Abre un archivo PDF, Word (.docx), EPUB o texto (.txt) y lo lee con la voz del teléfono, con pausa, velocidad, elección de voz y resaltado de la frase. Es un lector de documentos o texto a voz.">
 <style>
 :root{--bg:#f7f5ef;--card:#fff;--ink:#1d2330;--mut:#666d7a;--ac:#1f5fbf;--hl:#dbe8ff}
@@ -152,7 +152,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <button id="mClose">Cerrar</button>
 </dialog>
 <div id="guia" role="dialog" aria-modal="true" aria-labelledby="gTit" hidden>
-<div id="gArt" aria-hidden="true"></div><img id="gIcon" src="icon-192.png" alt="" width="120" height="120" style="align-self:center;border-radius:26px;box-shadow:0 4px 14px #0003">
+<div id="gArt" aria-hidden="true"></div><img id="gIcon" src="icono-sombrero-192.png" alt="" width="120" height="120" style="align-self:center;border-radius:26px;box-shadow:0 4px 14px #0003">
 <h2 id="gTit">Ignoto Lector</h2>
 <button id="gStart" class="big">Toca en cualquier parte para continuar</button>
 <div id="gChoice" hidden>
@@ -472,7 +472,7 @@ function meta(){
   if(!ms||!window.MediaMetadata||!docName)return;
   const title=chapterAt(i)||docName;
   if(ms.metadata&&ms.metadata.title===title)return;
-  ms.metadata=new MediaMetadata({title,artist:docName,album:'Ignoto Lector',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+  ms.metadata=new MediaMetadata({title,artist:docName,album:'Ignoto Lector',artwork:[{src:'icono-sombrero-192.png',sizes:'192x192',type:'image/png'},{src:'icono-sombrero-512.png',sizes:'512x512',type:'image/png'}]});
 }
 if(ms){
   const h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
