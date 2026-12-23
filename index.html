@@ -813,7 +813,7 @@ function pedirNombre(id,modo){
   $('nTit').textContent=nuevo?tr('¿Cómo se llama este libro?'):tr('Cambiar nombre');
   $('nHint').hidden=!nuevo;$('nHint').textContent=docTitle?tr('Lo tomé del título del documento. Puedes dejarlo así o escribir otro.'):tr('Escribe un nombre que te ayude a reconocerlo.');
   $('nIn').value=prop||'';$('nOrig').textContent=tr('Archivo original: {0}',x.name);
-  $('nPrev').hidden=nuevo;$('nPrev').textContent='↺ '+tr('Volver a «{0}»',actual);$('nPrev').onclick=()=>{$('nIn').value=actual;$('nIn').focus()};
+  $('nPrev').hidden=nuevo||!x.title;$('nPrev').textContent='↺ '+tr('Volver a «{0}»',actual);$('nPrev').onclick=()=>{$('nIn').value=actual;$('nIn').focus()};
   $('nFile').onclick=()=>{guardarNombre(id,'');$('nombreDlg').close()};
   $('nCancel').hidden=nuevo;$('nCancel').onclick=()=>$('nombreDlg').close();
   $('nSave').textContent=nuevo?tr('Guardar en Mi biblioteca'):tr('Guardar');
