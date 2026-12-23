@@ -164,7 +164,10 @@ window.I18N={
 "China": "China",
 "Taiwán": "Taiwan",
 "Hong Kong": "Hong Kong",
-"Rusia": "Russia"
+"Rusia": "Russia",
+"Desliza para actualizar": "Pull to update",
+"Suelta para actualizar": "Release to update",
+"Actualizando la app…": "Updating the app…"
 },
 "qu": {
 "Volver al inicio": "Qallariyman kutiy",
@@ -329,7 +332,10 @@ window.I18N={
 "China": "China",
 "Taiwán": "Taiwán",
 "Hong Kong": "Hong Kong",
-"Rusia": "Rusia"
+"Rusia": "Rusia",
+"Desliza para actualizar": "Uraykuchiy musuqyachinaykipaq",
+"Suelta para actualizar": "Kacharipuy musuqyachinaykipaq",
+"Actualizando la app…": "Appta musuqyachichkan…"
 },
 "ay": {
 "Volver al inicio": "Qalltaru kutt'aña",
@@ -494,7 +500,10 @@ window.I18N={
 "China": "China",
 "Taiwán": "Taiwán",
 "Hong Kong": "Hong Kong",
-"Rusia": "Rusia"
+"Rusia": "Rusia",
+"Desliza para actualizar": "Aynacht'ayam machaqar tukuyañataki",
+"Suelta para actualizar": "Antutam machaqar tukuyañataki",
+"Actualizando la app…": "App machaqar tukuyaski…"
 },
 "pt": {
 "Volver al inicio": "Voltar ao início",
@@ -659,7 +668,10 @@ window.I18N={
 "China": "China",
 "Taiwán": "Taiwan",
 "Hong Kong": "Hong Kong",
-"Rusia": "Rússia"
+"Rusia": "Rússia",
+"Desliza para actualizar": "Puxe para atualizar",
+"Suelta para actualizar": "Solte para atualizar",
+"Actualizando la app…": "Atualizando o app…"
 },
 "fr": {
 "Volver al inicio": "Retour à l'accueil",
@@ -824,7 +836,10 @@ window.I18N={
 "China": "Chine",
 "Taiwán": "Taïwan",
 "Hong Kong": "Hong Kong",
-"Rusia": "Russie"
+"Rusia": "Russie",
+"Desliza para actualizar": "Tire pour mettre à jour",
+"Suelta para actualizar": "Relâche pour mettre à jour",
+"Actualizando la app…": "Mise à jour de l'application…"
 },
 "de": {
 "Volver al inicio": "Zurück zum Start",
@@ -989,7 +1004,10 @@ window.I18N={
 "China": "China",
 "Taiwán": "Taiwan",
 "Hong Kong": "Hongkong",
-"Rusia": "Russland"
+"Rusia": "Russland",
+"Desliza para actualizar": "Ziehen zum Aktualisieren",
+"Suelta para actualizar": "Loslassen zum Aktualisieren",
+"Actualizando la app…": "App wird aktualisiert…"
 },
 "it": {
 "Volver al inicio": "Torna all'inizio",
@@ -1154,7 +1172,10 @@ window.I18N={
 "China": "Cina",
 "Taiwán": "Taiwan",
 "Hong Kong": "Hong Kong",
-"Rusia": "Russia"
+"Rusia": "Russia",
+"Desliza para actualizar": "Trascina per aggiornare",
+"Suelta para actualizar": "Rilascia per aggiornare",
+"Actualizando la app…": "Aggiornamento dell'app…"
 },
 "zh": {
 "Volver al inicio": "返回首页",
@@ -1319,7 +1340,10 @@ window.I18N={
 "China": "中国",
 "Taiwán": "台湾",
 "Hong Kong": "香港",
-"Rusia": "俄罗斯"
+"Rusia": "俄罗斯",
+"Desliza para actualizar": "下拉即可更新",
+"Suelta para actualizar": "松开即可更新",
+"Actualizando la app…": "正在更新应用…"
 },
 "ru": {
 "Volver al inicio": "Вернуться на главную",
@@ -1484,6 +1508,9 @@ window.I18N={
 "China": "Китай",
 "Taiwán": "Тайвань",
 "Hong Kong": "Гонконг",
-"Rusia": "Россия"
+"Rusia": "Россия",
+"Desliza para actualizar": "Потяни вниз, чтобы обновить",
+"Suelta para actualizar": "Отпусти, чтобы обновить",
+"Actualizando la app…": "Обновляю приложение…"
 }
 };
