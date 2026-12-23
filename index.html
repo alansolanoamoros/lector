@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ignoto Lector</title>
-<meta name="description" content="App gratuita que lee en voz alta tus PDF, Word, EPUB y textos. Parte de lo recaudado apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual.">
+<meta name="description" content="App gratuita que lee en voz alta tus PDF, Word, EPUB y textos. Parte de las ganancias apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ignoto Lector">
-<meta property="og:description" content="Escucha tus PDF, Word y libros mientras manejas o descansas. Gratis. Parte de lo recaudado apoya la lectura infantil y accesible.">
+<meta property="og:description" content="Escucha tus PDF, Word y libros mientras manejas o descansas. Gratis. Parte de las ganancias apoya la lectura infantil y accesible.">
 <meta property="og:url" content="https://alansolanoamoros.github.io/lector/">
-<meta property="og:image" content="https://alansolanoamoros.github.io/lector/og-ignoto2.png">
+<meta property="og:image" content="https://alansolanoamoros.github.io/lector/og-ignoto3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
 <meta property="og:locale" content="es_PE">
@@ -175,9 +175,9 @@ dialog{background:var(--txLino),var(--card)}
 <h2>Quiénes somos</h2>
 <p>Ignoto Lector es un proyecto de Alan Solano, docente universitario en Lima, para que estudiantes, docentes y personas que se cansan de leer en pantalla puedan escuchar sus documentos.</p>
 <h2>La causa</h2>
-<p>Parte de lo que se recibe irá a instituciones peruanas que acompañan a niñas y niños con dificultades para leer y a personas con discapacidad visual. Las instituciones aliadas se anunciarán cuando confirmen la alianza.</p>
+<p>Parte de las ganancias irá a instituciones peruanas que acompañan a niñas y niños con dificultades para leer y a personas con discapacidad visual. Las instituciones aliadas se anunciarán cuando confirmen la alianza.</p>
 <h2>Cuánto se destina</h2>
-<p>El 20 % de lo que queda después de la comisión de Google. Si llegamos a la meta del primer año, sube al 30 % el año siguiente.</p>
+<p>El 20 % de las ganancias. Si llegamos a la meta del primer año, sube al 30 % el año siguiente.</p>
 <h2>La app es gratis</h2>
 <p>Todas las funciones son gratis para siempre. Si puedes, apóyanos con un pago voluntario.</p>
 <h2 id="pUnico">Pago único</h2>
@@ -522,7 +522,7 @@ $('share').onclick=async()=>{
   location.href='https://wa.me/?text='+encodeURIComponent(SHARE_MSG+' '+APP_URL);
 };
 // LinkedIn no deja que una app escriba la publicación: se copia un texto sugerido para pegar, y LinkedIn muestra la tarjeta de vista previa de la página.
-const LI_MSG='Les comparto Ignoto Lector, una app gratuita que lee en voz alta tus PDF, Word y libros digitales. Me sirve para aprovechar el tiempo en el tráfico. Además, parte de lo que recauda apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual. La pueden usar desde el enlace de abajo.';
+const LI_MSG='Les comparto Ignoto Lector, una app gratuita que lee en voz alta tus PDF, Word y libros digitales. Me sirve para aprovechar el tiempo en el tráfico. Además, parte de sus ganancias apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual. La pueden usar desde el enlace de abajo.';
 $('li').onclick=()=>{
   // Primero se abre LinkedIn (dentro del toque, para que el celular no lo bloquee) y luego se copia el mensaje.
   window.open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(new URL('app/',APP_URL).href),'_blank','noopener');
