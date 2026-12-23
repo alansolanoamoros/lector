@@ -112,7 +112,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 </section>
 <button id="verCar" class="verCar" aria-label="Volver a ver la carátula con el video">▶ Ver la carátula</button>
 </section>
-<input type="file" id="file" accept=".pdf,.docx,.epub,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip,text/plain">
+<input type="file" id="file" accept=".pdf,.docx,.epub,.txt,application/octet-stream,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip,text/plain">
 <p id="status" role="status">Elige un documento. Se procesa en tu celular.</p>
 <p id="sleepInfo" style="font-size:14px;color:var(--mut);margin:0 0 8px" aria-live="polite"></p>
 <section id="reader" aria-label="Lectura" hidden><div id="doc"></div></section>
@@ -182,7 +182,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <script>
 const $=id=>document.getElementById(id), synth=window.speechSynthesis;
 let parts=[],spans=[],i=0,playing=false,run=0,key='',voices=[],loadId=0,docName='',heads=[],detected='es',sleepEnd=0,sleepT=0;
-function say(t){$('status').textContent=t;if(guideOn()&&$('guia').hidden&&!/^Preparando/.test(t))speakGuide(t)}
+// En el inicio el texto de estado está oculto, así que los mensajes se muestran también como aviso flotante
+let toastT=0;function mostrar(t){const el=$('toast');if(!el)return;el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,8000);el.onclick=()=>el.hidden=true}
+function say(t){$('status').textContent=t;if($('reader').hidden)mostrar(t);else if(/^Abriendo/.test(t)===false)$('toast').hidden=true;if(guideOn()&&$('guia').hidden&&!/^Preparando/.test(t))speakGuide(t)}
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 
 // Idioma de lectura. Se detecta del documento y se puede cambiar; se recuerda por documento.
@@ -670,7 +672,7 @@ async function openLib(id){
     await openFile(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}),true)}catch(e){say('No pude abrir ese documento.')}
 }
 // Aviso visible unos segundos en el inicio (el texto de estado está oculto ahí) y hablado si la guía está activa
-let toastT=0;function aviso(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,8000);el.onclick=()=>el.hidden=true;say(t)}
+function aviso(t){say(t);mostrar(t)}
 async function delLib(id){
   const x=libGet().find(x=>x.id===id);if(!x||!confirm('¿Quitar "'+x.name+'" de tu biblioteca? El archivo original sigue en tu celular.'))return;
   libSet(libGet().filter(y=>y.id!==id));try{await (await caches.open('lector-biblio')).delete(libKey(id))}catch(e){}
