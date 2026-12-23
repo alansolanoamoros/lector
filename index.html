@@ -21,6 +21,7 @@ h1{font-size:22px;margin:4px 0 12px}
 .open{display:block;background:var(--ac);color:var(--bg);text-align:center;padding:14px;border-radius:12px;font-weight:600}
 #file{position:absolute;opacity:0;width:1px;height:1px}
 #status{color:var(--mut);font-size:15px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(92vw,520px);z-index:60;background:var(--card);color:var(--ink);border:2px solid var(--ac);border-radius:14px;padding:12px 14px;font-size:16px;box-shadow:0 6px 18px #0005}
 #doc span{cursor:pointer;border-radius:4px;scroll-margin-top:100px}#doc span.on{background:var(--hl)}
 footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);padding:8px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0002}footer button,footer select{min-height:44px}
 .row{display:flex;gap:8px;max-width:640px;margin:0 auto 6px;align-items:center}
@@ -101,6 +102,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 <h2 class="libTit">Mi biblioteca</h2>
 <p id="libEmpty">Aquí aparecerán los documentos que abras, con cuánto llevas de cada uno.</p>
 <ul id="lib"></ul>
+<div id="toast" role="alert" hidden></div>
 <p id="libAviso" class="libAviso" hidden>Con el botón de compartir lo envías por WhatsApp o correo. Comparte solo documentos tuyos o de libre uso, para respetar a sus autores.</p>
 <section class="causaCard" aria-labelledby="causaTit">
 <h2 id="causaTit">Leer abre mundos</h2>
@@ -652,22 +654,24 @@ async function addToLib(f,id){
 function libPct(id,p){const l=libGet(),x=l.find(x=>x.id===id);if(x&&x.pct!==p){x.pct=p;x.at=Date.now();libSet(l)}}
 async function openLib(id){
   try{const r=await (await caches.open('lector-biblio')).match(libKey(id));
-    if(!r){say('Ya no tengo guardado ese documento. Ábrelo de nuevo con Abrir documento.');return}
+    if(!r){aviso('Ya no tengo guardado ese documento. Ábrelo de nuevo con Abrir documento.');return}
     await openFile(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}),true)}catch(e){say('No pude abrir ese documento.')}
 }
+// Aviso visible unos segundos en el inicio (el texto de estado está oculto ahí) y hablado si la guía está activa
+let toastT=0;function aviso(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,8000);el.onclick=()=>el.hidden=true;say(t)}
 // Compartir un documento de la biblioteca con el menú del celular (WhatsApp, correo...). Si el celular no lo permite, se descarga.
 async function shareLib(id){
   try{const r=await (await caches.open('lector-biblio')).match(libKey(id));
-    if(!r){say('Ya no tengo guardado ese documento. Ábrelo de nuevo con Abrir documento.');return}
+    if(!r){aviso('Ya no tengo guardado ese documento. Ábrelo de nuevo con Abrir documento.');return}
     const nom=decodeURIComponent(r.headers.get('x-name')),tipos={pdf:'application/pdf',txt:'text/plain',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',epub:'application/epub+zip'};
     const f=new File([await r.blob()],nom,{type:tipos[(nom.split('.').pop()||'').toLowerCase()]||r.headers.get('content-type')||'application/octet-stream'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){
-      try{await navigator.share({files:[f],title:sinExt(f.name)});say('Listo. Recuerda compartir solo documentos tuyos o de libre uso.')}
-      catch(e){if(e.name!=='AbortError')say('No pude abrir el menú Compartir. Intenta de nuevo.')}
+      try{await navigator.share({files:[f],title:sinExt(f.name)});aviso('Listo. Recuerda compartir solo documentos tuyos o de libre uso.')}
+      catch(e){if(e.name==='NotAllowedError')aviso('El celular no dejó abrir el menú Compartir. Toca el ícono de compartir otra vez.');else if(e.name!=='AbortError')aviso('No pude compartir '+sinExt(f.name)+'. Puede ser muy pesado para enviarlo así; prueba adjuntándolo desde WhatsApp.')}
     }else{
       const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-      say('El celular no deja compartir este tipo de archivo desde la app, así que guardé '+sinExt(f.name)+' en Descargas. Para enviarlo, en WhatsApp toca adjuntar, luego Documento, y elígelo ahí.')}
-  }catch(e){say('No pude compartir ese documento.')}
+      aviso((/\.(docx|epub)$/i.test(f.name)?'Los archivos '+(/\.epub$/i.test(f.name)?'EPUB':'Word')+' no se pueden compartir directo desde la app':'El celular no deja compartir este archivo desde la app')+', así que guardé '+sinExt(f.name)+' en Descargas. Para enviarlo, en WhatsApp toca adjuntar, luego Documento, y elígelo ahí.')}
+  }catch(e){aviso('No pude compartir ese documento.')}
 }
 async function delLib(id){
   const x=libGet().find(x=>x.id===id);if(!x||!confirm('¿Quitar "'+x.name+'" de tu biblioteca? El archivo original sigue en tu celular.'))return;
@@ -687,7 +691,7 @@ function renderHome(){
     const li=document.createElement('li'),b=document.createElement('button'),c=document.createElement('button'),d=document.createElement('button');
     b.className='libItem';b.setAttribute('aria-label',sinExt(x.name)+', '+(x.pct||0)+' por ciento leído');
     b.innerHTML='<span class="libName"></span><span class="libMeta"><span class="libBar"><span></span></span><span class="libP"></span></span>';
-    b.querySelector('.libName').textContent=sinExt(x.name);b.querySelector('.libBar span').style.width=(x.pct||0)+'%';b.querySelector('.libP').textContent=(x.pct||0)+' % · '+fecha(x.at);
+    b.querySelector('.libName').textContent=sinExt(x.name);b.querySelector('.libBar span').style.width=(x.pct||0)+'%';b.querySelector('.libP').textContent=((x.name.match(/\.(pdf|docx|epub|txt)$/i)||[,''])[1].toUpperCase().replace('DOCX','WORD')+' · ').replace(/^ · /,'')+(x.pct||0)+' % · '+fecha(x.at);
     b.onclick=()=>openLib(x.id);
     d.className='libDel';d.innerHTML=ICO_QUITAR;d.title='Quitar de la biblioteca';d.setAttribute('aria-label','Quitar '+sinExt(x.name)+' de la biblioteca');d.onclick=()=>delLib(x.id);
     c.className='libShare';c.innerHTML=ICO_COMPARTIR;c.title='Compartir documento';c.setAttribute('aria-label','Compartir el documento '+sinExt(x.name)+' por WhatsApp, correo u otra app');c.onclick=()=>shareLib(x.id);
