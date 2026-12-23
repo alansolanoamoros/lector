@@ -417,7 +417,7 @@ async function openFile(f,resumed){
   if(!f)return;
   stop(); const mine=++loadId; parts=[];spans=[];$('doc').replaceChildren();$('chap').disabled=true; say(tr('Abriendo {0}',f.name),'open');docTitle='';
   try{
-    const buf=await f.arrayBuffer(); let blocks;
+    const buf=await f.arrayBuffer(); let blocks; curFp=huella(buf); // antes de leerlo: PDF.js se queda con el contenido
     if(!/\.(pdf|docx|epub|txt)$/i.test(f.name)){const ext=tipoReal(buf);if(ext){const viejo=f.name+':'+f.size;f=new File([buf],f.name.replace(/\.$/,'')+'.'+ext,{type:TIPOS[ext]});
       if(libGet().some(x=>x.id===viejo)){libSet(libGet().filter(x=>x.id!==viejo));caches.open('lector-biblio').then(c=>c.delete(libKey(viejo))).catch(()=>{})}}}
     if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')blocks=await pdfBlocks(buf);
@@ -429,7 +429,7 @@ async function openFile(f,resumed){
     const paras=blocks.map(b=>({h:b.h,s:b.h?[b.t]:split(b.t)}));
     parts=paras.flatMap(p=>p.s);
     if(!parts.length)return say(tr('No es posible leer este PDF porque sus páginas son imágenes escaneadas, sin texto. Prueba con un PDF que tenga texto, un Word o un EPUB.'));
-    curFp=huella(buf);const recs=recGet(),rec=recs[curFp]||recs['id:'+f.name+':'+f.size]||{};
+    const recs=recGet(),rec=recs[curFp]||recs['id:'+f.name+':'+f.size]||{};
     key='pos:'+f.name+':'+f.size; i=Math.min(store(key)!=null?+store(key):(rec.pos||0),parts.length-1);
     docTitle=limpiaTitulo(docTitle)||limpiaTitulo((blocks.slice(0,12).find(b=>b.h)||{}).t)||limpiaTitulo(blocks[0]&&blocks[0].t.length<=80?blocks[0].t:'');
     detected=detectLang(parts); $('voice').value=store('vozdoc:'+key)||''; loadVoices();
