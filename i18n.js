@@ -182,7 +182,10 @@ window.I18N={
 "Ya conocía este archivo. Le puse el nombre que le diste, «{0}».": "I already knew this file. I gave it the name you chose, “{0}”.",
 "Mantén presionado un libro para cambiarle el nombre.": "Press and hold a book to rename it.",
 "{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre.": "{0}, {1} percent read. Press and hold to rename.",
-"Nombre guardado: {0}.": "Name saved: {0}."
+"Nombre guardado: {0}.": "Name saved: {0}.",
+"Agregando {0} libros…": "Adding {0} books…",
+"Agregué {0} libros a tu biblioteca.": "I added {0} books to your library.",
+"Agregué {0} libros a tu biblioteca. {1} no se pudieron agregar porque no son PDF, Word, EPUB ni texto.": "I added {0} books to your library. {1} could not be added because they are not PDF, Word, EPUB or text."
 },
 "qu": {
 "Volver al inicio": "Qallariyman kutiy",
@@ -365,7 +368,10 @@ window.I18N={
 "Ya conocía este archivo. Le puse el nombre que le diste, «{0}».": "Kay archivota riqsirqanim. Qusqayki sutita churarqani, «{0}».",
 "Mantén presionado un libro para cambiarle el nombre.": "Huk liwruta hap'iykachiy sutinta tikranaykipaq.",
 "{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre.": "{0}, {1} por ciento ñawinchasqa. Hap'iykachiy sutinta tikranaykipaq.",
-"Nombre guardado: {0}.": "Suti waqaychasqa: {0}."
+"Nombre guardado: {0}.": "Suti waqaychasqa: {0}.",
+"Agregando {0} libros…": "{0} liwrukunata yapachkan…",
+"Agregué {0} libros a tu biblioteca.": "{0} liwrukunata liwru wasiykiman yaparqani.",
+"Agregué {0} libros a tu biblioteca. {1} no se pudieron agregar porque no son PDF, Word, EPUB ni texto.": "{0} liwrukunata liwru wasiykiman yaparqani. {1} manam yapakuyta atinchu, mana PDF, Word, EPUB nitaq texto kasqanrayku."
 },
 "ay": {
 "Volver al inicio": "Qalltaru kutt'aña",
@@ -548,7 +554,10 @@ window.I18N={
 "Ya conocía este archivo. Le puse el nombre que le diste, «{0}».": "Aka archivox uñt'atawa. Churkta uka suti uchta, «{0}».",
 "Mantén presionado un libro para cambiarle el nombre.": "Mä liwru ch'iqt'asim sutip mayjt'ayañataki.",
 "{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre.": "{0}, {1} por ciento ullata. Ch'iqt'asim sutip mayjt'ayañataki.",
-"Nombre guardado: {0}.": "Suti imata: {0}."
+"Nombre guardado: {0}.": "Suti imata: {0}.",
+"Agregando {0} libros…": "{0} liwrunak yapxatkaski…",
+"Agregué {0} libros a tu biblioteca.": "{0} liwrunak liwru utamar yapxatta.",
+"Agregué {0} libros a tu biblioteca. {1} no se pudieron agregar porque no son PDF, Word, EPUB ni texto.": "{0} liwrunak liwru utamar yapxatta. {1} janiw yapxatañjamäkänti, janiw PDF, Word, EPUB ni texto ukhamäkiti."
 },
 "pt": {
 "Volver al inicio": "Voltar ao início",
@@ -731,7 +740,10 @@ window.I18N={
 "Ya conocía este archivo. Le puse el nombre que le diste, «{0}».": "Eu já conhecia este arquivo. Coloquei o nome que você deu, «{0}».",
 "Mantén presionado un libro para cambiarle el nombre.": "Mantenha um livro pressionado para mudar o nome.",
 "{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre.": "{0}, {1} por cento lido. Mantenha pressionado para mudar o nome.",
-"Nombre guardado: {0}.": "Nome salvo: {0}."
+"Nombre guardado: {0}.": "Nome salvo: {0}.",
+"Agregando {0} libros…": "Adicionando {0} livros…",
+"Agregué {0} libros a tu biblioteca.": "Adicionei {0} livros à sua biblioteca.",
+"Agregué {0} libros a tu biblioteca. {1} no se pudieron agregar porque no son PDF, Word, EPUB ni texto.": "Adicionei {0} livros à sua biblioteca. {1} não puderam ser adicionados porque não são PDF, Word, EPUB nem texto."
 },
 "fr": {
 "Volver al inicio": "Retour à l'accueil",
@@ -914,7 +926,10 @@ window.I18N={
 "Ya conocía este archivo. Le puse el nombre que le diste, «{0}».": "Je connaissais déjà ce fichier. Je lui ai remis le nom que tu lui avais donné, « {0} ».",
 "Mantén presionado un libro para cambiarle el nombre.": "Appuie longuement sur un livre pour le renommer.",
 "{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre.": "{0}, {1} pour cent lu. Appuie longuement pour renommer.",
-"Nombre guardado: {0}.": "Nom enregistré : {0}."
+"Nombre guardado: {0}.": "Nom enregistré : {0}.",
+"Agregando {0} libros…": "Ajout de {0} livres…",
+"Agregué {0} libros a tu biblioteca.": "J'ai ajouté {0} livres à ta bibliothèque.",
+"Agregué {0} libros a tu biblioteca. {1} no se pudieron agregar porque no son PDF, Word, EPUB ni texto.": "J'ai ajouté {0} livres à ta bibliothèque. {1} n'ont pas pu être ajoutés, car ce ne sont pas des PDF, Word, EPUB ou textes."
 },
 "de": {
 "Volver al inicio": "Zurück zum Start",
@@ -1097,7 +1112,10 @@ window.I18N={
 "Ya conocía este archivo. Le puse el nombre que le diste, «{0}».": "Ich kannte diese Datei schon. Ich habe ihr den Namen gegeben, den du gewählt hattest: „{0}“.",
 "Mantén presionado un libro para cambiarle el nombre.": "Halte ein Buch gedrückt, um es umzubenennen.",
 "{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre.": "{0}, {1} Prozent gelesen. Gedrückt halten zum Umbenennen.",
-"Nombre guardado: {0}.": "Name gespeichert: {0}."
+"Nombre guardado: {0}.": "Name gespeichert: {0}.",
+"Agregando {0} libros…": "{0} Bücher werden hinzugefügt…",
+"Agregué {0} libros a tu biblioteca.": "Ich habe {0} Bücher zu deiner Bibliothek hinzugefügt.",
+"Agregué {0} libros a tu biblioteca. {1} no se pudieron agregar porque no son PDF, Word, EPUB ni texto.": "Ich habe {0} Bücher zu deiner Bibliothek hinzugefügt. {1} konnten nicht hinzugefügt werden, weil sie keine PDF-, Word-, EPUB- oder Textdateien sind."
 },
 "it": {
 "Volver al inicio": "Torna all'inizio",
@@ -1280,7 +1298,10 @@ window.I18N={
 "Ya conocía este archivo. Le puse el nombre que le diste, «{0}».": "Conoscevo già questo file. Gli ho dato il nome che avevi scelto, «{0}».",
 "Mantén presionado un libro para cambiarle el nombre.": "Tieni premuto un libro per rinominarlo.",
 "{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre.": "{0}, {1} per cento letto. Tieni premuto per rinominare.",
-"Nombre guardado: {0}.": "Nome salvato: {0}."
+"Nombre guardado: {0}.": "Nome salvato: {0}.",
+"Agregando {0} libros…": "Aggiunta di {0} libri…",
+"Agregué {0} libros a tu biblioteca.": "Ho aggiunto {0} libri alla tua biblioteca.",
+"Agregué {0} libros a tu biblioteca. {1} no se pudieron agregar porque no son PDF, Word, EPUB ni texto.": "Ho aggiunto {0} libri alla tua biblioteca. {1} non si sono potuti aggiungere perché non sono PDF, Word, EPUB o testo."
 },
 "zh": {
 "Volver al inicio": "返回首页",
@@ -1463,7 +1484,10 @@ window.I18N={
 "Ya conocía este archivo. Le puse el nombre que le diste, «{0}».": "我认得这个文件，已恢复你起的名字“{0}”。",
 "Mantén presionado un libro para cambiarle el nombre.": "长按一本书即可重命名。",
 "{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre.": "{0}，已读百分之 {1}。长按可重命名。",
-"Nombre guardado: {0}.": "名字已保存：{0}。"
+"Nombre guardado: {0}.": "名字已保存：{0}。",
+"Agregando {0} libros…": "正在添加 {0} 本书…",
+"Agregué {0} libros a tu biblioteca.": "已将 {0} 本书加入你的书库。",
+"Agregué {0} libros a tu biblioteca. {1} no se pudieron agregar porque no son PDF, Word, EPUB ni texto.": "已将 {0} 本书加入你的书库。有 {1} 个文件无法加入，因为它们不是 PDF、Word、EPUB 或文本。"
 },
 "ru": {
 "Volver al inicio": "Вернуться на главную",
@@ -1646,6 +1670,9 @@ window.I18N={
 "Ya conocía este archivo. Le puse el nombre que le diste, «{0}».": "Я уже знаю этот файл. Вернул название, которое ты дал: «{0}».",
 "Mantén presionado un libro para cambiarle el nombre.": "Нажми и удерживай книгу, чтобы переименовать её.",
 "{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre.": "{0}, прочитано {1} процентов. Нажми и удерживай, чтобы переименовать.",
-"Nombre guardado: {0}.": "Название сохранено: {0}."
+"Nombre guardado: {0}.": "Название сохранено: {0}.",
+"Agregando {0} libros…": "Добавляю книги: {0}…",
+"Agregué {0} libros a tu biblioteca.": "Я добавил книги в библиотеку: {0}.",
+"Agregué {0} libros a tu biblioteca. {1} no se pudieron agregar porque no son PDF, Word, EPUB ni texto.": "Я добавил книги в библиотеку: {0}. Не удалось добавить файлов: {1}, потому что это не PDF, Word, EPUB или текст."
 }
 };

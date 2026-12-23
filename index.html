@@ -140,7 +140,7 @@ dialog{background:var(--txLino),var(--card)}
 </section>
 <button id="verCar" class="verCar" aria-label="Volver a ver la pantalla de Inicio con el video">▶ Ver inicio</button>
 </section>
-<input type="file" id="file" accept=".pdf,.docx,.epub,.txt,application/octet-stream,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip,text/plain">
+<input type="file" id="file" multiple accept=".pdf,.docx,.epub,.txt,application/octet-stream,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip,text/plain">
 <p id="status" role="status">Elige un documento. Se procesa en tu celular.</p>
 <p id="sleepInfo" style="font-size:14px;color:var(--mut);margin:0 0 8px" aria-live="polite"></p>
 <section id="reader" aria-label="Lectura" hidden><div id="doc"></div></section>
@@ -452,7 +452,32 @@ async function openFile(f,resumed){
     else if(!oldE&&pareceCodigo(f.name))setTimeout(()=>pedirNombre(nid,'new'),400);
   }catch(err){say(err&&err.message===PROTEGIDO?PROTEGIDO:tr('No es posible abrir este archivo. Prueba con un PDF, Word, EPUB o texto que no tenga contraseña.'))}
 }
-$('file').onchange=async e=>{await openFile(e.target.files[0]);e.target.value=''};
+$('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length===1)await openFile(fs[0]);else if(fs.length>1)await agregarVarios(fs)};
+// Varios archivos a la vez: entran todos a Mi biblioteca sin abrirse. Si su nombre es un código, se usa el título que trae el documento.
+async function tituloRapido(buf,ext){
+  try{
+    if(ext==='pdf'){const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;const t=(await pdf.getMetadata())?.info?.Title||'';pdf.destroy?.();return t}
+    if(ext==='docx'){const z=await zipFiles(buf),c=await z.read('docProps/core.xml');return c?new DOMParser().parseFromString(c,'application/xml').getElementsByTagNameNS('*','title')[0]?.textContent||'':''}
+    if(ext==='epub'){const z=await zipFiles(buf),x=t=>new DOMParser().parseFromString(t,'application/xml'),cont=await z.read('META-INF/container.xml');
+      const p=cont&&x(cont).getElementsByTagNameNS('*','rootfile')[0]?.getAttribute('full-path');return p?x(await z.read(p)).getElementsByTagNameNS('*','title')[0]?.textContent||'':''}
+    if(ext==='txt'){const l=new TextDecoder('utf-8').decode(new Uint8Array(buf,0,Math.min(buf.byteLength,2000))).split(/\r?\n/).map(x=>x.trim()).find(Boolean)||'';return l.length<=80?l:''}
+  }catch(e){}
+  return '';
+}
+async function agregarVarios(fs){
+  let ok=0,mal=0;
+  for(const [n,f0] of fs.entries()){
+    say(tr('Agregando {0} libros…',fs.length)+' '+(n+1)+'/'+fs.length,'open');
+    try{let f=f0;const buf=await f.arrayBuffer(),fp=huella(buf);
+      if(!/\.(pdf|docx|epub|txt)$/i.test(f.name)){const ext=tipoReal(buf);if(!ext){mal++;continue}f=new File([buf],f.name.replace(/\.$/,'')+'.'+ext,{type:TIPOS[ext]})}
+      const id=f.name+':'+f.size,recs=recGet(),rec=recs[fp]||recs['id:'+id]||{},ya=libGet().find(x=>x.id===id);
+      let t=(ya&&ya.title)||rec.t||'';
+      if(!t&&pareceCodigo(f.name))t=limpiaTitulo(await tituloRapido(buf,f.name.split('.').pop().toLowerCase()));
+      await addToLib(f,id,t,fp);ok++;
+    }catch(e){mal++}
+  }
+  aviso(mal?tr('Agregué {0} libros a tu biblioteca. {1} no se pudieron agregar porque no son PDF, Word, EPUB ni texto.',ok,mal):tr('Agregué {0} libros a tu biblioteca.',ok));
+}
 function mark(){
   spans.forEach((s,n)=>s.classList.toggle('on',n===i));
   spans[i]?.scrollIntoView({block:'center'}); if(key)store(key,i); if(curFp)recSet(curFp,{pos:i});
@@ -757,11 +782,11 @@ let curId='';
 const libGet=()=>{try{return JSON.parse(localStorage.getItem('biblio')||'[]')}catch(e){return[]}};
 const libSet=l=>store('biblio',JSON.stringify(l));
 const libKey=id=>new URL('biblio/'+encodeURIComponent(id),location.href).href;
-async function addToLib(f,id,known){
+async function addToLib(f,id,known,fp){
   try{navigator.storage?.persist?.()}catch(e){} // pide al celular que no borre la biblioteca cuando le falta espacio
   const all=libGet(),old=all.find(x=>x.id===id),l=all.filter(x=>x.id!==id);
-  l.unshift({id,name:f.name,pct:old?old.pct:0,at:Date.now(),title:(old&&old.title)||known||'',fp:curFp||(old&&old.fp)||''});
-  const drop=l.splice(20);libSet(l);
+  l.unshift({id,name:f.name,pct:old?old.pct:0,at:Date.now(),title:(old&&old.title)||known||'',fp:fp||curFp||(old&&old.fp)||''});
+  const drop=l.splice(50);libSet(l);
   try{const c=await caches.open('lector-biblio');for(const x of drop)await c.delete(libKey(x.id));
     if(!await c.match(libKey(id)))await c.put(libKey(id),new Response(f,{headers:{'content-type':f.type||'application/octet-stream','x-name':encodeURIComponent(f.name)}}))}catch(e){}
   renderHome();
