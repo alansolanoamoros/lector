@@ -56,6 +56,15 @@ html.noscroll,html.noscroll body{overflow:hidden}dialog{overscroll-behavior:cont
 .libItem{flex:1;text-align:left;padding:8px 12px}.libName{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .libMeta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}.libBar{flex:1;height:5px;border-radius:3px;background:var(--hl);overflow:hidden}.libBar span{display:block;height:100%;background:var(--ac)}
 .libDel,.libShare{flex:0 0 auto;width:48px;min-height:48px;padding:0;display:flex;align-items:center;justify-content:center}.libAviso{font-size:14px;color:var(--mut,#888);margin:0 0 12px}
+/* Libro leído: un toque celeste verdoso, sin botones nuevos */
+.libItem.leido{background:color-mix(in srgb,#2bb3a3 16%,var(--card));border-left:6px solid #2bb3a3}
+.libItem.leido .libName::before{content:"✓ ";color:#2bb3a3;font-weight:800}
+.libItem.leido .libBar span{background:#2bb3a3}
+.libLeidos{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,#2bb3a3 22%,var(--card));color:var(--ink);font-size:13px;font-weight:700;vertical-align:middle}
+.invArt{display:flex;justify-content:center;margin:4px 0 10px}.invArt img{width:88px;height:88px;border-radius:22px;box-shadow:0 0 0 6px color-mix(in srgb,#2bb3a3 30%,transparent)}
+#confeti{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}#confeti i{position:absolute;left:50%;top:55%;font-style:normal;font-size:22px;animation:volarEst 1.6s ease-out forwards}
+@keyframes volarEst{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.1) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){#confeti{display:none}}
 #home:not([hidden])~#status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .causaCard{margin:16px 0 8px;padding:18px 16px;background:var(--card);border:2px solid var(--ac);border-radius:16px;text-align:center}
 .verCar{display:block;margin:6px auto 12px;padding:10px 18px;min-height:44px;background:transparent;color:var(--ac);border:1px solid var(--ac);border-radius:22px;font-size:16px;flex:0 0 auto}
@@ -127,7 +136,7 @@ dialog{background:var(--txLino),var(--card)}
 <section id="home" aria-label="Inicio">
 <button id="resumeBtn" class="resume" hidden><span class="rTit">Seguir escuchando</span><span id="resumeName"></span><span class="rBar"><span id="resumeFill"></span></span><span id="resumePct"></span></button>
 <label class="open" for="file" aria-label="Abrir documento: PDF, Word, EPUB o texto">Abrir documento</label>
-<h2 class="libTit">Mi biblioteca</h2>
+<h2 class="libTit">Mi biblioteca <span id="libLeidos" class="libLeidos" hidden></span></h2>
 <p id="libEmpty">Aquí aparecerán los documentos que abras, con cuánto llevas de cada uno.</p>
 <ul id="lib"></ul>
 <section class="causaCard" aria-labelledby="causaTit">
@@ -208,6 +217,18 @@ dialog{background:var(--txLino),var(--card)}
 <p id="pagoInfo" role="status" style="color:var(--mut);margin-top:8px"></p>
 <button id="webBtn" style="width:100%;margin:8px 0">Conoce la causa en nuestra página web</button>
 <button id="cClose" style="width:100%">Cerrar</button>
+</dialog>
+<dialog id="leidoDlg" aria-labelledby="lTit"><div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="lTit" tabindex="-1">¿Marcar como leído?</h1></div>
+<p id="lTxt"></p>
+<button id="lSi" class="serParte">Sí, marcar como leído</button>
+<button id="lNo" style="width:100%;margin-top:8px">Todavía no</button>
+</dialog>
+<dialog id="invitaDlg" aria-labelledby="invTit"><div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="invTit" tabindex="-1"></h1></div>
+<div class="invArt" aria-hidden="true"><img src="icono-sombrero-192.png" alt=""></div>
+<p>Cada año, un porcentaje de lo recaudado ayuda a niñas y niños con dificultades para leer y a personas con discapacidad visual.</p>
+<p>¿Te unes a la causa con un pago único o mensual?</p>
+<button id="iSi" class="serParte">Apoyar ahora</button>
+<button id="iNo" style="width:100%;margin-top:8px">Ahora no</button>
 </dialog>
 <dialog id="nombreDlg" aria-labelledby="nTit"><div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="nTit" tabindex="-1">Cambiar nombre</h1></div>
 <p id="nHint" class="nMut"></p>
@@ -499,7 +520,7 @@ function speak(){
   const v=curVoice();
   if(v){u.voice=v;u.lang=v.lang}else u.lang=LANGS[curLang()][1];
   applyStyle(u);meta();
-  u.onend=()=>{if(mine!==run)return;if(i<parts.length-1){i++;speak()}else{stop();i=0;mark()}};
+  u.onend=()=>{if(mine!==run)return;if(i<parts.length-1){i++;speak()}else{stop();i=0;mark();ofrecerLeido()}};
   u.onerror=()=>{if(mine!==run)return;stop();say(tr('No pude usar la voz. Abre la página en Chrome o Safari y revisa el volumen.'))};
   synth.speak(u);
 }
@@ -861,11 +882,12 @@ function renderHome(){
   if(first){$('resumeName').textContent=nom(first);$('resumeFill').style.width=(first.pct||0)+'%';$('resumePct').textContent=tr('{0} % leído',first.pct||0);
     $('resumeBtn').setAttribute('aria-label',tr('Seguir escuchando {0}, {1} por ciento leído',nom(first),first.pct||0))}
   $('libEmpty').hidden=l.length>0;
+  {const n=l.filter(x=>x.done).length;$('libLeidos').hidden=!n;$('libLeidos').textContent=n===1?tr('1 libro leído'):tr('{0} libros leídos',n)}
   $('lib').replaceChildren(...l.map(x=>{
     const li=document.createElement('li'),b=document.createElement('button'),d=document.createElement('button');
-    b.className='libItem';b.setAttribute('aria-label',tr('{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre.',nom(x),x.pct||0));
+    b.className='libItem'+(x.done?' leido':'');b.setAttribute('aria-label',x.done?tr('{0}, leído. Mantén presionado para cambiar el nombre.',nom(x)):tr('{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre.',nom(x),x.pct||0));
     b.innerHTML='<span class="libName"></span><span class="libMeta"><span class="libBar"><span></span></span><span class="libP"></span></span>';
-    b.querySelector('.libName').textContent=nom(x);b.querySelector('.libBar span').style.width=(x.pct||0)+'%';b.querySelector('.libP').textContent=((x.name.match(/\.(pdf|docx|epub|txt)$/i)||[,''])[1].toUpperCase().replace('DOCX','WORD')+' · ').replace(/^ · /,'')+(x.pct||0)+' % · '+fecha(x.at);
+    b.querySelector('.libName').textContent=nom(x);b.querySelector('.libBar span').style.width=(x.done?100:(x.pct||0))+'%';b.querySelector('.libP').textContent=((x.name.match(/\.(pdf|docx|epub|txt)$/i)||[,''])[1].toUpperCase().replace('DOCX','WORD')+' · ').replace(/^ · /,'')+(x.done?tr('Leído'):(x.pct||0)+' %')+' · '+fecha(x.done||x.at);
     let lpT=0,lpX=0,lpY=0,lpHecho=false;const abrirNombre=()=>{lpHecho=true;clearTimeout(lpT);try{navigator.vibrate?.(30)}catch(e){}pedirNombre(x.id,'edit')};
     b.addEventListener('pointerdown',e=>{lpHecho=false;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);lpT=setTimeout(abrirNombre,550)});
     b.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-lpX)>10||Math.abs(e.clientY-lpY)>10)clearTimeout(lpT)});
@@ -895,6 +917,7 @@ async function initLib(){
   try{if(!libGet().length){const r=await (await caches.open('lector-ultimo')).match('ultimo');
     if(r){const f=new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')});await addToLib(f,f.name+':'+f.size)}}}catch(e){}
   renderHome();
+  {let n=0;const t=setInterval(()=>{if(invitarSiToca()||++n>40)clearInterval(t)},3000)} // espera a que la persona llegue al inicio
 }
 // Pantalla clara u oscura, a gusto de cada lector
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
@@ -906,6 +929,39 @@ $('cClose').onclick=()=>$('causa').close();
 document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{const t=tr('Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer sumarte.');$('pagoInfo').textContent=t;speakGuide(t)});
 $('pagoMes').onclick=()=>{const v=parseFloat(String($('montoMes').value).replace(',','.'));const t=!(v>=2)?tr('El mínimo es {0} al mes.','$2'):tr('Gracias. El pago mensual de {0} estará disponible pronto, cuando la app esté en Google Play.','$'+v);$('pagoInfo').textContent=t;speakGuide(!(v>=2)?tr('El mínimo es {0} al mes.',tr('{0} dólares',2)):tr('Gracias. El pago mensual de {0} estará disponible pronto, cuando la app esté en Google Play.',tr('{0} dólares',v)))};
 function abrirWeb(){window.open(WEB_URL,'_blank','noopener')}
+// Libro leído e invitación a la causa.
+// Al terminar de escuchar un documento se pregunta si se marca como leído; la marca queda solo en el celular.
+// En la siguiente apertura de la app, si hay un libro recién terminado, aparece una invitación amable a la causa:
+// como máximo una vez cada 7 días aunque se terminen varios libros, nunca a quien ya pagó, y con "Ahora no" a la vista.
+const INVITA_DIAS=7;
+function ofrecerLeido(){
+  const x=libGet().find(y=>y.id===curId);if(!x||x.done||x.noAsk)return;
+  $('lTxt').textContent=tr('Llegaste al final de «{0}».',nom(x));
+  openDlg($('leidoDlg'),$('lTit'));speakGuide(tr('Llegaste al final de «{0}».',nom(x))+' '+tr('¿Marcar como leído?'));
+}
+function celebrar(){
+  const c=document.createElement('div');c.id='confeti';c.setAttribute('aria-hidden','true');
+  for(let k=0;k<14;k++){const e=document.createElement('i');e.textContent=k%3?'✦':'★';const a=Math.random()*Math.PI*2,d=120+Math.random()*160;
+    e.style.setProperty('--x',Math.round(Math.cos(a)*d)+'px');e.style.setProperty('--y',Math.round(Math.sin(a)*d-80)+'px');e.style.setProperty('--r',Math.round(Math.random()*360)+'deg');
+    e.style.color=['#2bb3a3','#ffd166','#7cc6fe'][k%3];e.style.animationDelay=(Math.random()*.25)+'s';c.append(e)}
+  document.body.append(c);setTimeout(()=>c.remove(),2200);try{navigator.vibrate?.([30,60,30])}catch(e){}
+}
+$('lSi').onclick=()=>{const l=libGet(),x=l.find(y=>y.id===curId);
+  if(x){x.done=Date.now();x.pct=100;libSet(l);store('invitaLibro',nom(x))}
+  $('leidoDlg').close();celebrar();renderHome();aviso(tr('Marcado como leído. ¡Felicitaciones!'))};
+$('lNo').onclick=()=>{const l=libGet(),x=l.find(y=>y.id===curId);if(x){x.noAsk=1;libSet(l)}$('leidoDlg').close()};
+// Cuando los pagos de Google Play estén activos, al confirmarse una compra se guarda store('pagoHecho','1') y la invitación deja de salir.
+function invitarSiToca(){
+  const libro=store('invitaLibro');if(!libro||store('pagoHecho'))return true;
+  const ult=+(store('invitaUlt')||0);if(Date.now()-ult<INVITA_DIAS*864e5)return true;
+  if(document.querySelector('dialog[open]')||!$('guia').hidden||!$('idiomaIni').hidden||$('home').hidden||!$('reader').hidden)return false;
+  store('invitaUlt',String(Date.now()));store('invitaLibro','');
+  $('invTit').textContent=tr('Terminaste «{0}»',libro);
+  openDlg($('invitaDlg'),$('invTit'));speakGuide(tr('Terminaste «{0}»',libro)+'. '+tr('¿Te unes a la causa con un pago único o mensual?'));
+  return true;
+}
+$('iNo').onclick=()=>$('invitaDlg').close();
+$('iSi').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'),$('invitaDlg'));const t=$('pUnico');t.setAttribute('tabindex','-1');t.scrollIntoView({block:'start'});t.focus();speakGuide(tr('Elige tu pago: único de 5, 10 o 15 dólares, o mensual desde 2 dólares.'))};
 $('webBtn').onclick=abrirWeb;$('webMenu').onclick=abrirWeb;
 </script>
 </body>
