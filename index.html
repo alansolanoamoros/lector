@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ignoto Lector</title>
-<meta name="description" content="App gratuita que lee en voz alta tus PDF, Word, EPUB y textos. Parte del beneficio recaudado apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual.">
+<meta name="description" content="App gratuita que lee en voz alta tus PDF, Word, EPUB y textos. Cada año, un porcentaje de lo recaudado será entregado para apoyar la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ignoto Lector">
-<meta property="og:description" content="Escucha tus PDF, Word y libros mientras manejas o descansas. Gratis. Parte del beneficio recaudado apoya la lectura infantil y accesible.">
+<meta property="og:description" content="Escucha tus PDF, Word y libros mientras manejas o descansas. Gratis. Cada año, un porcentaje de lo recaudado será entregado para apoyar la lectura infantil y accesible.">
 <meta property="og:url" content="https://alansolanoamoros.github.io/lector/">
 <meta property="og:image" content="https://alansolanoamoros.github.io/lector/og-ignoto5.png">
 <meta property="og:image:width" content="1200">
@@ -190,9 +190,9 @@ dialog{background:var(--txLino),var(--card)}
 <h2>Quiénes somos</h2>
 <p>Ignoto Lector es un proyecto de Alan Solano, docente universitario en Lima, para que estudiantes, docentes y personas que se cansan de leer en pantalla puedan escuchar sus documentos.</p>
 <h2>La causa</h2>
-<p>Parte del beneficio recaudado irá a instituciones peruanas que acompañan a niñas y niños con dificultades para leer y a personas con discapacidad visual. Las instituciones aliadas se anunciarán cuando confirmen la alianza.</p>
+<p>Cada año, un porcentaje de lo recaudado será entregado a instituciones peruanas que acompañan a niñas y niños con dificultades para leer y a personas con discapacidad visual. Las instituciones aliadas se anunciarán cuando confirmen la alianza.</p>
 <h2>Cuánto se destina</h2>
-<p>El 20 % del beneficio recaudado. Si llegamos a la meta del primer año, sube al 30 % el año siguiente.</p>
+<p>Un porcentaje de lo recaudado, que se entrega cada año. Publicaremos cuánto llega a cada institución, con su constancia.</p>
 <h2>La app es gratis</h2>
 <p>Todas las funciones son gratis para siempre. Si puedes, apóyanos con un pago voluntario.</p>
 <h2 id="pUnico">Pago único</h2>
@@ -593,19 +593,20 @@ document.addEventListener('visibilitychange',()=>{wake();if(document.visibilityS
 async function saveLast(f){try{await (await caches.open('lector-ultimo')).put('ultimo',new Response(f,{headers:{'content-type':f.type||'application/octet-stream','x-name':encodeURIComponent(f.name)}}))}catch(e){}}
 async function loadLast(){try{const r=await (await caches.open('lector-ultimo')).match('ultimo');if(r&&!parts.length)await openFile(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}),true)}catch(e){}}
 
+const WEB_URL='https://alansolanoamoros.github.io/lector/web/';
 // Compartir la app. Cuando esté en Google Play, cambiar APP_URL por el enlace de la tienda.
 const APP_URL=new URL('./',location.href).href;
-const SHARE_MSG=tr('Uso Ignoto Lector para escuchar mis PDF, Word y libros mientras manejo o descanso. Es gratis, y parte del beneficio recaudado apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual.');
-const SHARE_URL=new URL('app/',APP_URL).href;
+const SHARE_MSG=tr('Uso Ignoto Lector para escuchar mis PDF, Word y libros mientras manejo o descanso. Es gratis, y cada año un porcentaje de lo recaudado será entregado para que niñas y niños con dificultades para leer, y personas con discapacidad visual, también puedan leer. Entra a su bosque y conócelo:');
+const SHARE_URL=WEB_URL; // se comparte la web, para que la gente conozca la causa antes de entrar a la app
 $('share').onclick=async()=>{
   if(navigator.share){try{await navigator.share({title:'Ignoto Lector',text:SHARE_MSG,url:SHARE_URL})}catch(e){}return}
   location.href='https://wa.me/?text='+encodeURIComponent(SHARE_MSG+' '+SHARE_URL);
 };
 // LinkedIn no deja que una app escriba la publicación: se copia un texto sugerido para pegar, y LinkedIn muestra la tarjeta de vista previa de la página.
-const LI_MSG=tr('Les comparto Ignoto Lector, una app gratuita que lee en voz alta tus PDF, Word y libros digitales. Me sirve para aprovechar el tiempo en el tráfico. Además, parte de su beneficio recaudado apoya la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual. La pueden usar desde el enlace de abajo.');
+const LI_MSG=tr('Les comparto Ignoto Lector, una app gratuita que lee en voz alta tus PDF, Word y libros digitales. Me sirve para aprovechar el tiempo en el tráfico. Además, cada año un porcentaje de lo recaudado será entregado para que niñas y niños con dificultades para leer, y personas con discapacidad visual, también puedan leer. Conozcan su bosque en el enlace de abajo.');
 $('li').onclick=()=>{
   // Primero se abre LinkedIn (dentro del toque, para que el celular no lo bloquee) y luego se copia el mensaje.
-  window.open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(new URL('app/',APP_URL).href),'_blank','noopener');
+  window.open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(WEB_URL),'_blank','noopener');
   let ok=false;try{if(navigator.clipboard){navigator.clipboard.writeText(LI_MSG).catch(()=>{});ok=true}}catch(e){}
   aviso(ok?tr('Copié un mensaje sugerido. En LinkedIn, mantén presionado el cuadro de texto, elige Pegar y cámbialo a tu gusto antes de publicar.'):tr('Abrí LinkedIn con el enlace de la app. Escribe unas palabras antes de publicar.'));
 };
@@ -904,7 +905,6 @@ $('causaBtn').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cT
 $('cClose').onclick=()=>$('causa').close();
 document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{const t=tr('Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer sumarte.');$('pagoInfo').textContent=t;speakGuide(t)});
 $('pagoMes').onclick=()=>{const v=parseFloat(String($('montoMes').value).replace(',','.'));const t=!(v>=2)?tr('El mínimo es {0} al mes.','$2'):tr('Gracias. El pago mensual de {0} estará disponible pronto, cuando la app esté en Google Play.','$'+v);$('pagoInfo').textContent=t;speakGuide(!(v>=2)?tr('El mínimo es {0} al mes.',tr('{0} dólares',2)):tr('Gracias. El pago mensual de {0} estará disponible pronto, cuando la app esté en Google Play.',tr('{0} dólares',v)))};
-const WEB_URL='https://alansolanoamoros.github.io/lector/web/';
 function abrirWeb(){window.open(WEB_URL,'_blank','noopener')}
 $('webBtn').onclick=abrirWeb;$('webMenu').onclick=abrirWeb;
 </script>
