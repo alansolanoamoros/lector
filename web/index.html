@@ -240,6 +240,7 @@ body.flat #sndWrap{bottom:14px}
 #rotateHint{pointer-events:auto;cursor:pointer}
 body.bookopen #voiceWrap{bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:39}
 body.bookopen #dl{display:none}body.bookopen .voicebtn{width:46px;height:46px}body.bookopen .voicebtn img{width:36px;height:36px}
+.langsel{min-width:2.6em;font-weight:700;letter-spacing:.04em}
 </style>
 </head>
 <body class="w3d">
@@ -362,7 +363,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-listen]');
   speakParts(parts,b,()=>{b.textContent=L().ui.stop})},true);
 const updFound=()=>{const u=L().ui;$('found').innerHTML=fill(esc(u.found),{n:`<b>${seenN}</b>`,t:`<b>${SPOTS.length}</b>`});if(seenN===SPOTS.length)$('hint').textContent=u.allFound};
 const applyUI=()=>{const u=L().ui;document.querySelectorAll('.voicesel button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===VGEN?'true':'false'));{const vb=$('voiceBtn');if(vb){vb.setAttribute('aria-label',u.voiceBtn);vb.title=u.voiceBtn}}document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;document.body.classList.toggle('cjk',LANG==='zh');
-  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=u[el.dataset.t]});{const pl=$('privLink');if(pl)pl.href=privURL()}
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=u[el.dataset.t]});document.querySelectorAll('.langsel').forEach(s=>{if(document.activeElement!==s)s.dispatchEvent(new Event('blur'))});{const pl=$('privLink');if(pl)pl.href=privURL()}
   document.querySelectorAll('[data-ta]').forEach(el=>{el.setAttribute('aria-label',u[el.dataset.ta])});
   if(seenN<SPOTS.length)$('hint').textContent=u.hint;updFound();
   document.querySelectorAll('.langsel').forEach(s=>{s.value=LANG})};
@@ -373,7 +374,10 @@ const setLang=lg=>{if(!I18N[lg]||lg===LANG&&$('p-inicio'))return;LANG=lg;try{loc
   buildPages();applyUI();
 relang3D&&relang3D();
   if(document.fonts&&(lg==='ru'||lg==='zh'))document.fonts.load(`400 40px "IM Fell English SC"`,lg==='zh'?'很久':'Жили').then(()=>relang3D&&relang3D()).catch(()=>{})};
-document.querySelectorAll('.langsel').forEach(s=>{s.innerHTML=LANGS.map(([c,n])=>`<option value="${c}" lang="${c==='zh'?'zh-CN':c}">${n}</option>`).join('');s.addEventListener('change',()=>setLang(s.value))});
+document.querySelectorAll('.langsel').forEach(s=>{s.innerHTML=LANGS.map(([c,n])=>`<option value="${c}" lang="${c==='zh'?'zh-CN':c}" label="${c.toUpperCase()}" aria-label="${n}">${c.toUpperCase()}</option>`).join('');
+  const full=()=>{[...s.options].forEach((o,i)=>{const t=LANGS[i][0].toUpperCase()+' · '+LANGS[i][1];o.label=t;o.textContent=t})},short=()=>{[...s.options].forEach((o,i)=>{const t=LANGS[i][0].toUpperCase();o.label=t;o.textContent=t});const n=(LANGS.find(l=>l[0]===s.value)||LANGS[0])[1];s.setAttribute('aria-label',(((I18N[LANG]||{}).ui||{}).lang||'Idioma')+': '+n)};
+  ['pointerdown','mousedown','focus','keydown'].forEach(ev=>s.addEventListener(ev,full));['change','blur'].forEach(ev=>s.addEventListener(ev,()=>setTimeout(short,0)));
+  s.addEventListener('change',()=>setLang(s.value));short()});
 /* letra grande y alto contraste */
 {const pref={big:false,hc:matchMedia('(prefers-contrast: more)').matches};try{Object.assign(pref,JSON.parse(localStorage.getItem('ignoto-a11y')||'{}'))}catch(e){}
  const ap=()=>{document.body.classList.toggle('big-text',pref.big);document.body.classList.toggle('hc',pref.hc);$('bigBtn').setAttribute('aria-pressed',pref.big);$('hcBtn').setAttribute('aria-pressed',pref.hc);try{localStorage.setItem('ignoto-a11y',JSON.stringify(pref))}catch(e){}setTimeout(()=>{try{layoutBook()}catch(e){}},30)};
