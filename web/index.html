@@ -238,6 +238,8 @@ body.flat #sndWrap{bottom:14px}
 #privLink{position:fixed;right:14px;bottom:12px;z-index:37;font-size:12.5px;color:rgba(230,236,255,.78);text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 6px #000}#privLink:hover,#privLink:focus-visible{color:#fff}
 @media(max-width:560px){#privLink{bottom:8px;font-size:11.5px;right:10px}}
 #rotateHint{pointer-events:auto;cursor:pointer}
+body.bookopen #voiceWrap{bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:39}
+body.bookopen .voicebtn{width:46px;height:46px}body.bookopen .voicebtn img{width:36px;height:36px}
 </style>
 </head>
 <body class="w3d">
@@ -463,10 +465,10 @@ view.addEventListener('scroll',()=>{view.scrollLeft=0;view.scrollTop=0});
 flow.addEventListener('focusin',e=>{const r=e.target.getBoundingClientRect(),f=flow.getBoundingClientRect();if(!bk.c)return;const col=Math.floor((r.left-f.left+2)/(bk.c+bk.gap));const ns=Math.floor(col/per());if(ns!==bk.s&&ns>=0){bk.s=ns;place()}});
 flow.addEventListener('toggle',()=>layoutBook(),true);
 {let sx=null;spread.addEventListener('pointerdown',e=>{sx=e.clientX});spread.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50)turn(dx<0?1:-1)})}
-const openBook=i=>{const sec=$('p-'+SPOTS[i]);if(!sec)return;flow.innerHTML='';flow.appendChild(sec);Object.assign(bk,{open:true,closing:false,i,sec,s:0});
+const openBook=i=>{const sec=$('p-'+SPOTS[i]);if(!sec)return;document.body.classList.add('bookopen');flow.innerHTML='';flow.appendChild(sec);Object.assign(bk,{open:true,closing:false,i,sec,s:0});
   spread.style.setProperty('--leather',leather[i]);bookEl.setAttribute('aria-label',L().spots[i]);bookEl.classList.remove('closing');bookEl.classList.add('open');layoutBook();
   requestAnimationFrame(layoutBook);setTimeout(()=>spread.focus({preventScroll:true}),40);sfx.page();announce(fill(L().ui.opened,{x:L().spots[i]}))};
-const closeBook=()=>{if(!bk.open)return;bk.open=false;bk.closing=false;bookEl.classList.remove('open','closing');spread.querySelectorAll('.turnlayer').forEach(l=>l.remove());view.style.visibility='';bk.busy=false;
+const closeBook=()=>{if(!bk.open)return;bk.open=false;document.body.classList.remove('bookopen');bk.closing=false;bookEl.classList.remove('open','closing');spread.querySelectorAll('.turnlayer').forEach(l=>l.remove());view.style.visibility='';bk.busy=false;
   const sec=bk.sec,order=SPOTS.map(id=>$('p-'+id)||(id===bk.id?sec:null)),nx=order.slice(SPOTS.indexOf(sec.id.slice(2))+1).find(e=>e&&e.parentNode===pagesHome);pagesHome.insertBefore(sec,nx||null);flow.innerHTML='';bk.sec=null};
 const closePage=()=>{if(bk.closing)return;if(bk.open&&!RM){bk.closing=true;bookEl.classList.add('closing');setTimeout(()=>{closeBook();onBookClosed&&onBookClosed(true)},380)}else{const was=bk.open;closeBook();onBookClosed&&onBookClosed(was)}};
 bookEl.addEventListener('click',e=>{if(!e.target.closest('.spread'))closePage()});
