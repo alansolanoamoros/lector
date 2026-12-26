@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ignoto Lector</title>
-<meta name="description" content="App gratuita que lee en voz alta tus PDF, Word, EPUB y textos. Cada año, un porcentaje de lo recaudado será entregado para apoyar la lectura de niñas y niños con dificultades para leer y de personas con discapacidad visual.">
+<meta name="description" content="Ignoto Lector lee en voz alta tus PDF, Word, EPUB y textos. Es un servicio de pago, gratuito para quien lo necesita. Con parte de los beneficios recaudados realizaremos talleres de lectura para niñas y niños con poco acceso.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ignoto Lector">
-<meta property="og:description" content="Escucha tus PDF, Word y libros mientras manejas o descansas. Gratis. Cada año, un porcentaje de lo recaudado será entregado para apoyar la lectura infantil y accesible.">
+<meta property="og:description" content="Escucha tus PDF, Word y libros mientras manejas o descansas. Gratuito para quien lo necesita. Tu pago financia talleres de lectura.">
 <meta property="og:url" content="https://alansolanoamoros.github.io/lector/">
 <meta property="og:image" content="https://alansolanoamoros.github.io/lector/og-ignoto5.png">
 <meta property="og:image:width" content="1200">
@@ -32,7 +32,7 @@ h1{font-size:22px;margin:4px 0 12px}
 #file{position:absolute;opacity:0;width:1px;height:1px}
 #status{color:var(--mut);font-size:15px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(92vw,520px);z-index:60;background:var(--card);color:var(--ink);border:2px solid var(--ac);border-radius:14px;padding:12px 14px;font-size:16px;box-shadow:0 6px 18px #0005}
-#doc span{cursor:pointer;border-radius:4px;scroll-margin-top:100px}#doc span.on{background:var(--hl)}
+#doc{font-size:var(--letra,17px)}#doc span{cursor:pointer;border-radius:4px;scroll-margin-top:100px}#doc span.on{background:var(--hl)}
 footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);padding:8px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0002}footer button,footer select{min-height:44px}
 .row{display:flex;gap:8px;max-width:640px;margin:0 auto 6px;align-items:center}
 button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mut);border-radius:10px;min-height:48px;min-width:0}
@@ -46,7 +46,7 @@ dialog{width:min(92vw,600px);max-height:80vh;background:var(--card);color:var(--
 #guia h2{font-size:26px;margin:0;text-align:center}#guia p{font-size:19px;margin:0}
 .big{display:block;width:100%;min-height:72px;font-size:21px;font-weight:700;border-radius:14px}#gStart{min-height:45vh;background:var(--ac);color:var(--bg);border:0;font-size:26px}#gKeep{background:var(--ac);color:var(--bg);border:0}
 html.noscroll,html.noscroll body{overflow:hidden}dialog{overscroll-behavior:contain}
-.prog{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto 8px;font-size:14px;color:var(--mut)}.prog .bar{flex:1;height:8px;border-radius:4px;background:var(--hl);overflow:hidden}.prog .bar span{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}#ptxt{min-width:5.5em;text-align:right;font-weight:600;color:var(--ink)}
+.prog{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto 2px;font-size:14px;color:var(--mut)}#seek{flex:1;min-height:32px;accent-color:var(--ac)}.pinfo{max-width:640px;margin:0 auto 6px;font-size:13px;color:var(--mut);text-align:center}#ptxt{min-width:5.5em;text-align:right;font-weight:600;color:var(--ink)}
 #homeBtn,#themeBtn{flex:0 0 52px;font-size:22px;padding:0}
 .resume{display:block;width:100%;text-align:left;padding:14px 16px;margin:0 0 12px;background:var(--ac);color:var(--bg);border:0;border-radius:14px}.resume:hover:not(:disabled){background:var(--ac);filter:brightness(1.1)}
 .rTit{display:block;font-size:14px;opacity:.9}#resumeName{display:block;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -128,6 +128,43 @@ button:focus-visible,select:focus-visible,input:focus-visible,#file:focus-visibl
 #iList{display:grid;grid-template-columns:1fr 1fr;gap:12px}#iList button{min-height:64px;font-size:20px;font-weight:700}#iList button.pri{grid-column:span 2;background:var(--ac);color:var(--bg);border:0}
 body:has(#home:not([hidden])){background:var(--txPuntos),var(--bg)}
 dialog{background:var(--txLino),var(--card)}
+/* Únete a la causa: barra del fondo (sin montos), cifras y botones de pago */
+.fondo{margin:10px 0 6px;text-align:left}.fondoTit{display:block;font-weight:700;font-size:15px}
+.fondoBar{height:14px;border-radius:7px;background:var(--hl);overflow:hidden;margin:6px 0 4px}.fondoFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#2bb3a3,var(--ac));transition:width .6s}
+.fondoNota{display:block;font-size:13px;color:var(--mut)}.cifras{font-size:15px;color:var(--mut);margin:6px 0 12px}
+.causaCard .fondo{margin:12px 0 4px}.cFrase{font-size:17px}
+.pagos small{display:block;font-size:12px;font-weight:600;color:var(--mut)}.pagos .reco{border:2px solid var(--ac)}.pagos .reco small{color:var(--ac)}.pagos.dos{grid-template-columns:1fr 1fr}
+.otro{display:flex;align-items:center;gap:8px;margin:10px 0 4px;flex-wrap:wrap}.otro span{flex:1 0 100%;font-weight:600}.otro button{flex:0 0 52px;font-size:24px}.otro output{min-width:5em;text-align:center;font-size:20px;font-weight:700}.otro .pagoMes{flex:1}
+/* Repetir: flecha circular con un 1; se enciende cuando está activo */
+.rep{flex:0 0 56px;padding:0;display:flex;align-items:center;justify-content:center}.rep[aria-pressed=true]{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+/* Escribir o pegar texto, carpetas y opciones de cada libro */
+.escribir{display:block;width:100%;margin:10px 0 0;font-weight:600}
+#xIn{display:block;width:100%;min-height:40vh;font:inherit;padding:12px;margin:4px 0 6px;border:2px solid var(--ac);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.carpetas{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.carpetas button{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:999px;font-size:15px}.carpetas button[aria-pressed=true]{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.libFol{font-size:12px;color:var(--ac);font-weight:600}
+.itCar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.itCar button{flex:0 0 auto;padding:0 14px;min-height:44px}.itCar button[aria-pressed=true]{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+#itNueva{flex:1;font:inherit;padding:10px;border:1px solid var(--mut);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0}#itemDlg h2{font-size:17px;margin:16px 0 8px}
+#libMas{display:block;width:100%;margin:0 0 12px}
+#list button{display:flex;justify-content:space-between;gap:12px}.pag{flex:0 0 auto;color:var(--mut);font-size:14px}
+/* Bienvenida: tres pantallas la primera vez */
+#bienv{position:fixed;inset:0;z-index:56;background:var(--txPapel),var(--bg);display:flex;flex-direction:column;gap:14px;padding:calc(16px + env(safe-area-inset-top)) 24px 24px;max-width:640px;margin:auto}#bienv[hidden]{display:none}
+.bTop{display:flex;align-items:center;justify-content:space-between}.bTop .nLink{width:auto;flex:0 0 auto;padding:0 8px}
+#bArt{align-self:center;margin-top:auto}#bArt img{width:110px;height:110px;border-radius:26px;box-shadow:0 4px 14px #0003}
+#bienv h2{font-size:26px;text-align:center;margin:0}#bienv p{font-size:19px;margin:0;text-align:center}
+#bVoz label{display:block;font-size:15px;color:var(--mut);margin:8px 0 4px}#bVoz select{width:100%;min-height:52px}#bVoz input{width:100%;accent-color:var(--ac)}#bOir{width:100%;margin:8px 0 0}
+#bSig{margin-top:auto}
+/* Tableta: más ancho, letra más grande y biblioteca en dos columnas */
+@media(min-width:900px){
+main{max-width:980px;padding-left:32px;padding-right:32px}
+.top{padding-left:max(32px,calc((100% - 916px)/2));padding-right:max(32px,calc((100% - 916px)/2))}
+#doc{font-size:calc(var(--letra,17px) + 3px);line-height:1.75;max-width:780px;margin:0 auto}
+.row,.prog,.speed,.pinfo{max-width:900px}
+#lib{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.causaCard{max-width:720px;margin-left:auto;margin-right:auto}
+dialog{width:min(80vw,720px)}
+#guia,#idiomaIni,#bienv{max-width:820px}
+.open,.escribir,.resume{max-width:720px;margin-left:auto;margin-right:auto}
+}
 </style>
 </head>
 <body>
@@ -136,15 +173,17 @@ dialog{background:var(--txLino),var(--card)}
 <section id="home" aria-label="Inicio">
 <button id="resumeBtn" class="resume" hidden><span class="rTit">Seguir escuchando</span><span id="resumeName"></span><span class="rBar"><span id="resumeFill"></span></span><span id="resumePct"></span></button>
 <label class="open" for="file" aria-label="Abrir documento: PDF, Word, EPUB o texto">Abrir documento</label>
+<button id="escribirBtn" class="escribir">Escribir o pegar texto</button>
 <h2 class="libTit">Mi biblioteca <span id="libLeidos" class="libLeidos" hidden></span></h2>
 <p id="libEmpty">Aquí aparecerán los documentos que abras, con cuánto llevas de cada uno.</p>
+<div id="carpetas" class="carpetas" role="group" aria-label="Carpetas" hidden></div>
 <ul id="lib"></ul>
+<button id="libMas" hidden></button>
 <section class="causaCard" aria-labelledby="causaTit">
-<h2 id="causaTit">Leer conecta realidades</h2>
-<p>Con tu pago, más niñas y niños con dificultades para leer y personas con discapacidad visual podrán recibir ayuda.</p>
-<div class="monto0" id="recaudado" aria-describedby="montoTxt">$0</div>
-<p class="montoTxt" id="montoTxt">Recaudado para la causa</p>
-<p class="montoNota">Aún no hay pagos, porque la app está en pruebas.</p>
+<h2 id="causaTit">Únete a la causa</h2>
+<p>Ignoto Lector es gratis para quien lo necesita. Si puedes pagarlo, ayudas a que siga mejorando y a realizar talleres de lectura para niñas y niños con poco acceso.</p>
+<div class="fondo"><span class="fondoTit">Fondo estimado para talleres</span><div class="fondoBar" role="progressbar" aria-label="Fondo estimado para talleres" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="fondoFill"></span></div><span class="fondoNota">Se confirma al cierre del año</span></div>
+<p class="cifras" id="cifrasHome" hidden></p>
 <button id="causaStrip" class="serParte">Quiero ser parte</button>
 </section>
 <button id="verCar" class="verCar" aria-label="Volver a ver la pantalla de Inicio con el video">▶ Ver inicio</button>
@@ -155,9 +194,10 @@ dialog{background:var(--txLino),var(--card)}
 <section id="reader" aria-label="Lectura" hidden><div id="doc"></div></section>
 </main>
 <footer hidden>
-<div class="prog" id="prog" role="progressbar" aria-label="Avance de la lectura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="bar"><span id="pbar"></span></div><span id="ptxt">0 % leído</span></div>
-<div class="row"><button id="prev" aria-label="Atrás, retrocede una frase">Atrás</button><button id="play">Escuchar</button><button id="next" aria-label="Adelante, avanza una frase">Adelante</button></div>
-<div class="speed"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" aria-label="Velocidad de lectura" min="0.6" max="2" step="0.1" value="1"></div>
+<div class="prog" id="prog" hidden><input type="range" id="seek" min="0" max="0" step="1" value="0" aria-label="Avance de la lectura. Desliza para ir a otra parte del documento"><span id="ptxt">0 % leído</span></div>
+<p class="pinfo" id="pinfo"></p>
+<div class="row"><button id="prev" aria-label="Atrás, retrocede una frase">Atrás</button><button id="play">Escuchar</button><button id="next" aria-label="Adelante, avanza una frase">Adelante</button><button id="rep" class="rep" aria-pressed="false" aria-label="Repetir frase, desactivado" title="Repetir"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="16" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" font-family="system-ui,sans-serif">1</text></svg></button></div>
+<div class="speed"><label for="rate">Velocidad <b id="rv">1.0</b></label><input type="range" id="rate" aria-label="Velocidad de lectura" min="0.6" max="3" step="0.1" value="1"></div>
 <div class="row"><button id="chap" disabled>Capítulos</button><button id="shareDoc" class="libShare" aria-label="Compartir documento por WhatsApp, correo u otra app" title="Compartir documento" disabled></button><select id="pitch" aria-label="Estilo de voz" hidden><option value="1|1" selected>Voz normal</option></select><select id="voice" aria-label="Voz de lectura"></select></div>
 <p class="firma">Creado por Alan y Matías Solano</p>
 </footer>
@@ -169,14 +209,21 @@ dialog{background:var(--txLino),var(--card)}
 <label class="menuSleep" for="uiLang"><span aria-hidden="true">🌐</span> Idioma <select id="uiLang" aria-label="Idioma de la app / Language"></select></label>
 <h2>Lectura</h2>
 <label class="menuSleep" for="sleep">Temporizador para dormir <select id="sleep" aria-label="Temporizador para dormir"><option value="0">Sin temporizador</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">60 minutos</option></select></label>
+<label class="menuSleep" for="letra">Tamaño de letra <select id="letra" aria-label="Tamaño de letra"><option value="15">Pequeña</option><option value="17">Normal</option><option value="20">Grande</option><option value="24">Muy grande</option></select></label>
+<label class="menuSleep" for="pausa">Pausa entre frases <select id="pausa" aria-label="Pausa entre frases"><option value="0">Sin pausa</option><option value="300">Corta</option><option value="800">Media</option><option value="1500">Larga</option></select></label>
+<label class="menuSleep" for="repModo">El botón Repetir repite <select id="repModo" aria-label="El botón Repetir repite"><option value="frase">La frase</option><option value="parrafo">El párrafo</option></select></label>
 <button id="test">Probar la voz</button>
 <p id="vhelp" style="font-size:14px;color:var(--mut);margin:0 0 6px">Para cambiar entre voz de hombre y de mujer, entra en los Ajustes del celular, busca "Texto a voz", abre los ajustes del motor de Google, elige el idioma y escoge otra voz. La app usará esa voz.</p>
 <label class="awake guide"><input type="checkbox" id="guideBtn" role="switch"> Guía por voz (avisos hablados para personas que no ven)</label>
 <label class="awake"><input type="checkbox" id="awake" role="switch"> Mantener la pantalla encendida mientras escucho</label>
+<h2>Lectura académica</h2>
+<label class="awake"><input type="checkbox" id="fNotas" class="filtro" role="switch"> Saltar notas al pie</label>
+<label class="awake"><input type="checkbox" id="fRefs" class="filtro" role="switch"> Saltar referencias y citas entre paréntesis</label>
+<label class="awake"><input type="checkbox" id="fNums" class="filtro" role="switch"> Saltar números de párrafo</label>
 <h2>Comunidad</h2>
 <button id="share">Compartir con un amigo</button>
 <button id="li">Compartir en LinkedIn</button>
-<button id="causaBtn" class="causa">Apoya la causa</button>
+<button id="causaBtn" class="causa">Únete a la causa</button>
 <button id="webMenu">Conoce Ignoto Lector (página web)</button>
 <button id="mClose">Cerrar</button>
 </dialog>
@@ -195,28 +242,22 @@ dialog{background:var(--txLino),var(--card)}
 <div id="iList" role="group" aria-labelledby="iTit"></div>
 </div>
 <dialog id="causa" aria-labelledby="cTit">
-<div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="cTit" tabindex="-1">Apoya la causa</h1></div>
-<h2>Quiénes somos</h2>
-<p>Ignoto Lector es un proyecto de Alan Solano, docente universitario en Lima, para que estudiantes, docentes y personas que se cansan de leer en pantalla puedan escuchar sus documentos.</p>
-<h2>La causa</h2>
-<p>Cada año, un porcentaje de lo recaudado será entregado a instituciones peruanas que acompañan a niñas y niños con dificultades para leer y a personas con discapacidad visual. Las instituciones aliadas se anunciarán cuando confirmen la alianza.</p>
-<h2>Cuánto se destina</h2>
-<p>Un porcentaje de lo recaudado, que se entrega cada año. Publicaremos cuánto llega a cada institución, con su constancia.</p>
-<h2>La app es gratis</h2>
-<p>Todas las funciones son gratis para siempre. Si puedes, apóyanos con un pago voluntario.</p>
+<div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="cTit" tabindex="-1">Únete a la causa</h1></div>
+<p class="cFrase">Si puedes, ayúdanos a mantener este servicio gratuito para quienes lo necesitan. Además, con parte de los beneficios recaudados realizaremos talleres de lectura para niñas y niños con poco acceso.</p>
+<div class="fondo"><span class="fondoTit">Fondo estimado para talleres</span><div class="fondoBar" role="progressbar" aria-label="Fondo estimado para talleres" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="fondoFill"></span></div><span class="fondoNota">Se confirma al cierre del año</span></div>
+<p class="cifras" id="cifrasCausa" hidden></p>
 <h2 id="pUnico">Pago único</h2>
 <div class="pagos" role="group" aria-labelledby="pUnico">
-<button class="pago" aria-label="Pago único de 5 dólares">$5</button><button class="pago" aria-label="Pago único de 10 dólares">$10</button><button class="pago" aria-label="Pago único de 15 dólares">$15</button>
+<button class="pago" aria-label="Pago único de 2 dólares">US$2</button><button class="pago reco" aria-label="Pago único de 10 dólares, recomendado">US$10<small>Recomendado</small></button><button class="pago" aria-label="Pago único de 50 dólares">US$50</button>
 </div>
-<h2 id="pMes">Pago mensual</h2>
-<div class="mensual" role="group" aria-labelledby="pMes">
-<label class="monto">$ <input type="number" id="montoMes" inputmode="decimal" min="2" step="1" value="2" aria-label="Monto mensual en dólares, mínimo 2"> al mes</label>
-<button id="pagoMes" class="pagoMes">Pagar cada mes</button>
+<div class="otro" role="group" aria-labelledby="oTit"><span id="oTit">Otro monto</span><button id="oMenos" aria-label="Bajar 2 dólares">−</button><output id="oVal" aria-live="polite">US$20</output><button id="oMas" aria-label="Subir 2 dólares">+</button><button id="oPagar" class="pagoMes">Pagar</button></div>
+<h2 id="pPlan">Planes</h2>
+<div class="pagos dos" role="group" aria-labelledby="pPlan">
+<button class="pago" aria-label="Plan mensual de 2,5 dólares">US$2,5<small>al mes</small></button><button class="pago" aria-label="Plan anual de 19 dólares">US$19<small>al año</small></button>
 </div>
-<p style="font-size:14px;color:var(--mut)">El mínimo es $2 al mes. Lo cancelas cuando quieras.</p>
+<p class="nMut">Se renueva solo. Lo cancelas cuando quieras en Google Play.</p>
 <p id="pagoInfo" role="status" style="color:var(--mut);margin-top:8px"></p>
-<button id="webBtn" style="width:100%;margin:8px 0">Conoce la causa en nuestra página web</button>
-<button id="cClose" style="width:100%">Cerrar</button>
+<button id="gratisBtn" style="width:100%;margin-top:8px">Necesito usar Ignoto Lector gratis</button>
 </dialog>
 <dialog id="leidoDlg" aria-labelledby="lTit"><div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="lTit" tabindex="-1">¿Marcar como leído?</h1></div>
 <p id="lTxt"></p>
@@ -225,10 +266,9 @@ dialog{background:var(--txLino),var(--card)}
 </dialog>
 <dialog id="invitaDlg" aria-labelledby="invTit"><div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="invTit" tabindex="-1"></h1></div>
 <div class="invArt" aria-hidden="true"><img src="icono-sombrero-192.png" alt=""></div>
-<p>Cada año, un porcentaje de lo recaudado ayuda a niñas y niños con dificultades para leer y a personas con discapacidad visual.</p>
-<p>¿Te unes a la causa con un pago único o mensual?</p>
-<button id="iSi" class="serParte">Apoyar ahora</button>
-<button id="iNo" style="width:100%;margin-top:8px">Ahora no</button>
+<p>Ignoto Lector es gratis para quien lo necesita. Si puedes pagarlo, tu pago ayuda a mejorar el servicio y a hacer talleres de lectura para niñas y niños con poco acceso.</p>
+<button id="iSi" class="serParte">Únete a la causa</button>
+<button id="iNo" style="width:100%;margin-top:8px">Necesito usar Ignoto Lector gratis</button>
 </dialog>
 <dialog id="nombreDlg" aria-labelledby="nTit"><div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="nTit" tabindex="-1">Cambiar nombre</h1></div>
 <p id="nHint" class="nMut"></p>
@@ -239,14 +279,37 @@ dialog{background:var(--txLino),var(--card)}
 <button id="nFile" class="nLink" type="button">Usar el nombre del archivo</button>
 <div class="nBtns"><button id="nCancel" type="button">Cancelar</button><button id="nSave" type="button" class="nPri">Guardar</button></div>
 </dialog>
+<dialog id="textoDlg" aria-labelledby="xTit"><div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="xTit" tabindex="-1">Escribir o pegar texto</h1></div>
+<label for="xIn" class="nLbl">Tu texto</label>
+<textarea id="xIn" placeholder="Escribe o pega aquí lo que quieres escuchar."></textarea>
+<p class="nMut">Se guarda en Mi biblioteca como Texto 1, Texto 2 y así, y puedes cambiarle el nombre.</p>
+<div class="nBtns"><button id="xCancel" type="button">Cancelar</button><button id="xSave" type="button" class="nPri">Guardar y escuchar</button></div>
+</dialog>
+<dialog id="itemDlg" aria-labelledby="itTit"><div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="itTit" tabindex="-1"></h1></div>
+<button id="itNombre" style="width:100%">Cambiar nombre</button>
+<h2 id="itCarT">Mover a carpeta</h2>
+<div id="itCar" class="itCar" role="group" aria-labelledby="itCarT"></div>
+<label for="itNueva" class="nLbl">Carpeta nueva</label>
+<div class="nBtns"><input id="itNueva" type="text" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="Por ejemplo, Universidad"><button id="itCrear" type="button" class="nPri" style="flex:0 0 auto;padding:0 14px">Crear y mover</button></div>
+</dialog>
+<div id="bienv" role="dialog" aria-modal="true" aria-labelledby="bTit" hidden>
+<div class="bTop"><span id="bPaso" class="nMut"></span><button id="bSaltar" class="nLink" type="button">Saltar</button></div>
+<div id="bArt" aria-hidden="true"><img src="icono-sombrero-192.png" alt=""></div>
+<h2 id="bTit" tabindex="-1"></h2>
+<p id="bTxt"></p>
+<div id="bVoz" hidden><label for="bVoice">Voz</label><select id="bVoice"></select><button id="bOir" type="button">Escuchar esta voz</button><label for="bRate">Velocidad <b id="bRv">1.0</b></label><input type="range" id="bRate" min="0.6" max="3" step="0.1" value="1" aria-label="Velocidad de lectura"></div>
+<button id="bSig" class="big nPri" type="button">Siguiente</button>
+</div>
 <dialog id="toc" aria-labelledby="tTit"><div class="dHead"><button class="back" aria-label="Volver">←</button><h1 id="tTit" tabindex="-1">Capítulos</h1></div><div id="list"></div><button id="close">Cerrar</button></dialog>
 <script src="i18n.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="lib/pdf.worker.min.js"></script>
+<script src="lib/mammoth.browser.min.js"></script>
 <script>
 const $=id=>document.getElementById(id), synth=window.speechSynthesis;
 let parts=[],spans=[],i=0,playing=false,run=0,key='',voices=[],loadId=0,docName='',heads=[],detected='es',sleepEnd=0,sleepT=0;
+// Para el contador de tiempo, el botón Repetir, la pausa entre frases y la barra deslizable
+let cum=[],paraOf=[],paraStart=[],paraEnd=[],espera=0,arrastrando=false,esPdf=false;
 // En el inicio el texto de estado está oculto, así que los mensajes se muestran también como aviso flotante
 let toastT=0;function mostrar(t){const el=$('toast');if(!el)return;el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,8000);el.onclick=()=>el.hidden=true}
 function say(t,kind){$('status').textContent=t;if($('reader').hidden)mostrar(t);else if(kind!=='open')$('toast').hidden=true;if(guideOn()&&$('guia').hidden&&kind!=='prep')speakGuide(t)}
@@ -261,7 +324,7 @@ function applyUI(){
   if(UI!=='es'){
     const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
     while(n=w.nextNode()){const k=n.nodeValue.trim();if(k&&DICT[k])n.nodeValue=n.nodeValue.replace(k,DICT[k])}
-    document.querySelectorAll('[aria-label],[title]').forEach(el=>{for(const a of ['aria-label','title']){const v=el.getAttribute(a);if(v&&DICT[v])el.setAttribute(a,DICT[v])}});
+    document.querySelectorAll('[aria-label],[title],[placeholder]').forEach(el=>{for(const a of ['aria-label','title','placeholder']){const v=el.getAttribute(a);if(v&&DICT[v])el.setAttribute(a,DICT[v])}});
   }
   $('uiLang').replaceChildren(...Object.entries(UI_LANGS).map(([k,v])=>new Option(v,k)));$('uiLang').value=UI;
 }
@@ -270,6 +333,7 @@ $('uiLang').onchange=()=>{store('idioma',$('uiLang').value);location.reload()};
 
 // Idioma de lectura. Se detecta del documento y se puede cambiar; se recuerda por documento.
 const LANGS={es:['Español','es-ES'],en:['Inglés','en-US'],pt:['Portugués','pt-BR'],fr:['Francés','fr-FR'],it:['Italiano','it-IT'],de:['Alemán','de-DE'],zh:['Chino','zh-CN'],ru:['Ruso','ru-RU']};
+if(LANGS[UI])detected=UI; // sin documento abierto, la voz automática es la del idioma de la app
 const lname=k=>{const n=tr(LANGS[k][0]);return /^(de|en|zh)$/.test(UI)?n:n.toLowerCase()};
 const WORDS={
   es:'el la de que y los las en por para una con del se no es al lo como más pero sus le ya',
@@ -309,6 +373,7 @@ function loadVoices(){
   if(rest.length){const g=document.createElement('optgroup');g.label=tr('Otras');g.append(...rest.map(v=>new Option(nice(v),v.name)));groups.push(g)}
   $('voice').replaceChildren(new Option(tr('Voz automática ({0})',tr(LANGS[detected][0])),''),...groups);
   $('voice').value=cur&&voices.some(v=>v.name===cur)?cur:'';
+  if(!$('bienv').hidden&&bPaso===1)bVoces();
   if(all.length&&parts.length&&!voices.some(v=>vLang(v)===detected))say(tr('Tu celular no tiene una voz en {0}. Para instalarla, busca "Texto a voz" en los Ajustes del celular, entra al motor de Google y descarga los datos de voz de ese idioma.',lname(detected)));
 }
 if(synth){loadVoices();synth.onvoiceschanged=loadVoices}else say(tr('Este navegador no puede leer en voz alta. Abre la página en Chrome o Safari.'));
@@ -323,7 +388,7 @@ async function pdfBlocks(buf){
   for(let p=1;p<=pdf.numPages;p++){
     say(tr('Preparando el documento, {0}%',Math.round(p/pdf.numPages*100)),'prep');
     const c=await (await pdf.getPage(p)).getTextContent(), lines=[]; let t='',size=0,y=null;
-    const flush=()=>{t=t.replace(/\s+/g,' ').trim();if(t&&!isPageNo(t))lines.push({t,size,y});t='';size=0;y=null};
+    const flush=()=>{t=t.replace(/\s+/g,' ').trim();if(t&&!isPageNo(t))lines.push({t,size,y,pg:p});t='';size=0;y=null};
     for(const x of c.items){
       if(x.str.trim()){if(y!==null&&Math.abs(x.transform[5]-y)>x.height*.8)flush();size=Math.max(size,x.height);if(y===null)y=x.transform[5]}
       t+=x.str; if(x.hasEOL)flush();
@@ -343,13 +408,14 @@ async function pdfBlocks(buf){
   pages.forEach(lines=>lines.forEach((x,n)=>{
     if(repeated(x,n,lines.length))return;
     const head=x.t.length<=90&&/\p{L}/u.test(x.t)&&(x.size>body*1.18||marks.has(norm(x.t))||HEAD.test(x.t));
+    const nota=!head&&x.size<body*.86; // letra más chica: suele ser nota al pie
     const last=out[out.length-1];
     const gap=prev&&prev.y-x.y>x.size*1.9;
     if(head){
-      if(last&&last.h&&prev&&prev.head&&Math.abs(prev.size-x.size)<1)last.t+=' '+x.t;else out.push({t:x.t,h:true});
-    }else if(last&&!last.h&&!gap){
+      if(last&&last.h&&prev&&prev.head&&Math.abs(prev.size-x.size)<1)last.t+=' '+x.t;else out.push({t:x.t,h:true,pg:x.pg});
+    }else if(last&&!last.h&&!gap&&!!last.nota===nota){
       last.t=/\p{L}-$/u.test(last.t)?last.t.slice(0,-1)+x.t:last.t+' '+x.t;
-    }else out.push({t:x.t,h:false});
+    }else out.push({t:x.t,h:false,pg:x.pg,nota});
     prev={...x,head};
   }));
   return out;
@@ -357,11 +423,14 @@ async function pdfBlocks(buf){
 async function docxBlocks(buf){
   try{const z=await zipFiles(buf),c=await z.read('docProps/core.xml');if(c)docTitle=new DOMParser().parseFromString(c,'application/xml').getElementsByTagNameNS('*','title')[0]?.textContent||''}catch(e){}
   const html=(await mammoth.convertToHtml({arrayBuffer:buf},{convertImage:mammoth.images.imgElement(()=>Promise.resolve({src:''}))})).value;
-  const nodes=new DOMParser().parseFromString(html,'text/html').querySelectorAll('h1,h2,h3,h4,h5,h6,p,li');
+  const d=new DOMParser().parseFromString(html,'text/html');
+  d.querySelectorAll('a[href^="#footnote-ref"],a[href^="#endnote-ref"]').forEach(a=>a.remove()); // flechas de regreso de las notas, no se leen
+  if(filtro('fNotas'))d.querySelectorAll('a[href^="#footnote-"],a[href^="#endnote-"]').forEach(a=>(a.closest('sup')||a).remove());
+  const nodes=d.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li');
   return [...nodes].filter(n=>!n.querySelector('p,li')).map(n=>{
     const t=n.textContent.replace(/\s+/g,' ').trim();
     const bold=[...n.querySelectorAll('strong')].map(b=>b.textContent).join('').trim()===t;
-    return {t,h:t.length<=90&&(/^H/.test(n.tagName)||HEAD.test(t)||(bold&&n.tagName==='P'&&!/[.,;]$/.test(t)))};
+    return {t,h:t.length<=90&&(/^H/.test(n.tagName)||HEAD.test(t)||(bold&&n.tagName==='P'&&!/[.,;]$/.test(t))),nota:!!n.closest('li[id^="footnote-"],li[id^="endnote-"]')};
   }).filter(b=>b.t&&!isPageNo(b.t));
 }
 // Texto simple (.txt): párrafos separados por líneas en blanco; las líneas cortadas se unen.
@@ -413,6 +482,24 @@ async function epubBlocks(buf){
   }
   return blocks;
 }
+// Lectura académica: saltar notas al pie, referencias (la sección y las citas entre paréntesis) y números de párrafo
+function filtro(id){return store(id)==='1'}
+const REFS=/^(referencias( bibliogr[aá]ficas)?|bibliograf[ií]a|obras citadas|literatura citada|references|bibliography|works cited|r[eé]f[eé]rences( bibliographiques)?|bibliographie|literaturverzeichnis|bibliografia|refer[eê]ncias( bibliogr[aá]ficas)?|riferimenti bibliografici|参考文献|литература|список литературы)\s*[:.]?$/iu;
+function filtrar(blocks){
+  const notas=filtro('fNotas'),refs=filtro('fRefs'),nums=filtro('fNums');
+  if(!notas&&!refs&&!nums)return blocks;
+  const out=[];let enRefs=false;
+  for(const b of blocks){
+    if(notas&&b.nota)continue;
+    if(refs){if(b.t.length<=40&&REFS.test(b.t.trim())){enRefs=true;continue}if(b.h)enRefs=false;if(enRefs)continue}
+    let t=b.t;
+    if(refs&&!b.h)t=t.replace(/\s?\[\d{1,3}(\s*[-–,]\s*\d{1,3})*\]/g,'').replace(/\s?\((?=[^()]*\b(1[5-9]\d{2}|20\d{2})[a-z]?\b)(?=[^()]*(\p{Lu}|et al|p\.|pp\.))[^()]{2,160}\)/gu,'');
+    if(nums&&!b.h)t=t.replace(/^\s*(§\s*)?[\[(]?\d{1,3}(\.\d{1,3})*[.)\]]\s+(?=[\p{Lu}"«“¿¡])/u,'');
+    t=t.replace(/\s{2,}/g,' ').replace(/\s+([.,;:])/g,'$1').trim();if(!t)continue;
+    out.push({...b,t});
+  }
+  return out;
+}
 function split(text){
   const out=[];
   for(const line of text.split(/\n+/)){
@@ -441,28 +528,35 @@ async function openFile(f,resumed){
     const buf=await f.arrayBuffer(); let blocks; curFp=huella(buf); // antes de leerlo: PDF.js se queda con el contenido
     if(!/\.(pdf|docx|epub|txt)$/i.test(f.name)){const ext=tipoReal(buf);if(ext){const viejo=f.name+':'+f.size;f=new File([buf],f.name.replace(/\.$/,'')+'.'+ext,{type:TIPOS[ext]});
       if(libGet().some(x=>x.id===viejo)){libSet(libGet().filter(x=>x.id!==viejo));caches.open('lector-biblio').then(c=>c.delete(libKey(viejo))).catch(()=>{})}}}
-    if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')blocks=await pdfBlocks(buf);
+    esPdf=false;
+    if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){blocks=await pdfBlocks(buf);esPdf=true}
     else if(/\.docx$/i.test(f.name)||f.type.includes('wordprocessingml'))blocks=await docxBlocks(buf);
     else if(/\.epub$/i.test(f.name)||f.type==='application/epub+zip')blocks=await epubBlocks(buf);
     else if(/\.txt$/i.test(f.name)||f.type==='text/plain')blocks=await txtBlocks(buf);
     else return say(tr('Abro PDF, Word .docx, EPUB y texto .txt. Si es un .doc antiguo, guárdalo como .docx.'));
     if(mine!==loadId)return;
-    const paras=blocks.map(b=>({h:b.h,s:b.h?[b.t]:split(b.t)}));
+    blocks=filtrar(blocks);
+    const paras=blocks.map(b=>({h:b.h,s:b.h?[b.t]:split(b.t),pg:b.pg}));
     parts=paras.flatMap(p=>p.s);
     if(!parts.length)return say(tr('No es posible leer este PDF porque sus páginas son imágenes escaneadas, sin texto. Prueba con un PDF que tenga texto, un Word o un EPUB.'));
     const recs=recGet(),rec=recs[curFp]||recs['id:'+f.name+':'+f.size]||{};
     key='pos:'+f.name+':'+f.size; i=Math.min(store(key)!=null?+store(key):(rec.pos||0),parts.length-1);
     docTitle=limpiaTitulo(docTitle)||limpiaTitulo((blocks.slice(0,12).find(b=>b.h)||{}).t)||limpiaTitulo(blocks[0]&&blocks[0].t.length<=80?blocks[0].t:'');
     detected=detectLang(parts); $('voice').value=store('vozdoc:'+key)||''; loadVoices();
-    spans=[];heads=[];
+    spans=[];heads=[];paraOf=[];paraStart=[];paraEnd=[];cum=[];{let a=0;for(const t of parts){a+=t.length;cum.push(a)}}
     const nid=f.name+':'+f.size,oldE=libGet().find(x=>x.id===nid),known=!oldE&&rec.t?rec.t:'';
     docName=(oldE&&oldE.title)||known||sinExt(f.name);
     for(const p of paras){
-      const el=document.createElement(p.h?'h2':'p');
-      for(const t of p.s){const n=spans.length,sp=document.createElement('span');sp.textContent=t+' ';sp.onclick=()=>go(n,true);el.append(sp);spans.push(sp);if(p.h)heads.push({t,n})}
+      const el=document.createElement(p.h?'h2':'p'),pi=paraStart.length;paraStart.push(spans.length);
+      for(const t of p.s){const n=spans.length,sp=document.createElement('span');sp.textContent=t+' ';sp.onclick=()=>go(n,true);el.append(sp);spans.push(sp);paraOf.push(pi);if(p.h)heads.push({t,n,pg:p.pg})}
+      paraEnd.push(spans.length-1);
       $('doc').append(el);
     }
-    $('list').replaceChildren(...heads.map(x=>{const b=document.createElement('button');b.textContent=x.t;b.onclick=()=>{$('toc').close();go(x.n,true)};return b}));
+    // Capítulos: en los PDF se muestra también la página
+    $('list').replaceChildren(...heads.map(x=>{const b=document.createElement('button'),tt=document.createElement('span');tt.textContent=x.t;b.append(tt);
+      if(esPdf&&x.pg){const pg=document.createElement('span');pg.className='pag';pg.textContent=tr('p. {0}',x.pg);b.append(pg);b.setAttribute('aria-label',x.t+', '+tr('página {0}',x.pg))}
+      b.onclick=()=>{$('toc').close();go(x.n,true)};return b}));
+    $('seek').max=Math.max(0,parts.length-1);
     $('chap').disabled=!heads.length;
     mark();
     meta();
@@ -506,10 +600,13 @@ function mark(){
 }
 // Avance de la lectura en porcentaje
 function progress(){
-  if(!parts.length){$('prog').hidden=true;return}
+  if(!parts.length){$('prog').hidden=true;$('pinfo').textContent='';return}
   const p=Math.round((i+1)/parts.length*100);
-  $('prog').hidden=false;$('pbar').style.width=p+'%';$('ptxt').textContent=tr('{0} % leído',p);
-  $('prog').setAttribute('aria-valuenow',p);$('prog').setAttribute('aria-valuetext',tr('{0} por ciento leído',p));
+  $('prog').hidden=false;if(!arrastrando){$('seek').value=i;$('ptxt').textContent=tr('{0} % leído',p)}
+  $('seek').setAttribute('aria-valuetext',tr('{0} por ciento leído',p));
+  // Frase X de Y y minutos que faltan, según la velocidad elegida (unas 15 letras por segundo a velocidad 1)
+  const resto=cum.length?cum[cum.length-1]-(cum[i-1]||0):0,min=Math.max(1,Math.ceil(resto/(15*60*(+$('rate').value||1))));
+  $('pinfo').textContent=tr('Frase {0} de {1} · faltan {2} min',i+1,parts.length,min);
   if(curId)libPct(curId,p);
 }
 // En Android la pausa nativa falla, por eso se cancela y se retoma desde la frase actual
@@ -520,11 +617,17 @@ function speak(){
   const v=curVoice();
   if(v){u.voice=v;u.lang=v.lang}else u.lang=LANGS[curLang()][1];
   applyStyle(u);meta();
-  u.onend=()=>{if(mine!==run)return;if(i<parts.length-1){i++;speak()}else{stop();i=0;mark();ofrecerLeido()}};
+  u.onend=()=>{if(mine!==run)return;
+    let n=i+1;
+    if(repetir){if($('repModo').value==='parrafo'){const pi=paraOf[i];if(pi!=null&&i>=paraEnd[pi])n=paraStart[pi]}else n=i}
+    if(n>=parts.length){stop();i=0;mark();ofrecerLeido();return}
+    const ms=+$('pausa').value||0;
+    if(ms){espera=1;setTimeout(()=>{espera=0;if(mine!==run)return;i=n;speak()},ms)}else{i=n;speak()}
+  };
   u.onerror=()=>{if(mine!==run)return;stop();say(tr('No pude usar la voz. Abre la página en Chrome o Safari y revisa el volumen.'))};
   synth.speak(u);
 }
-function stop(){clearSleep();run++;playing=false;synth?.cancel();$('play').textContent=tr('Escuchar');keep?.pause();if(ms)ms.playbackState='paused';wake()}
+function stop(){clearSleep();run++;espera=0;playing=false;synth?.cancel();$('play').textContent=tr('Escuchar');keep?.pause();if(ms)ms.playbackState='paused';wake()}
 function go(n,start){
   if(!parts.length||!synth)return;
   i=Math.max(0,Math.min(parts.length-1,n));
@@ -544,10 +647,27 @@ $('chap').onclick=()=>openDlg($('toc'),$('tTit'));
 $('close').onclick=()=>$('toc').close();
 $('prev').onclick=()=>go(i-1);
 $('next').onclick=()=>go(i+1);
+// Barra deslizable: arrastra para ir a otra parte del documento
+$('seek').addEventListener('input',()=>{arrastrando=true;$('ptxt').textContent=tr('Frase {0}',+$('seek').value+1)});
+$('seek').addEventListener('change',()=>{arrastrando=false;go(+$('seek').value)});
+// Repetir: la frase o el párrafo, según el Menú. Sirve para estudiar o practicar idiomas.
+let repetir=store('repetir')==='1';
+function repLabel(){const pa=$('repModo').value==='parrafo';$('rep').setAttribute('aria-pressed',String(repetir));
+  $('rep').setAttribute('aria-label',tr(pa?(repetir?'Repetir párrafo, activado':'Repetir párrafo, desactivado'):(repetir?'Repetir frase, activado':'Repetir frase, desactivado')))}
+$('rep').onclick=()=>{repetir=!repetir;store('repetir',repetir?'1':'0');repLabel();speakGuide($('rep').getAttribute('aria-label'))};
+$('repModo').value=store('repModo')||'frase';$('repModo').onchange=()=>{store('repModo',$('repModo').value);repLabel()};repLabel();
+// Tamaño de letra y pausa entre frases (en el Menú)
+$('letra').value=store('letra')||'17';
+function ponerLetra(){document.documentElement.style.setProperty('--letra',$('letra').value+'px')}
+ponerLetra();$('letra').onchange=()=>{store('letra',$('letra').value);ponerLetra();spans[i]?.scrollIntoView({block:'center'})};
+$('pausa').value=store('pausa')||'0';$('pausa').onchange=()=>store('pausa',$('pausa').value);
+// Filtros de lectura académica: al cambiarlos, el documento abierto se vuelve a preparar y se queda en la misma parte
+for(const id of ['fNotas','fRefs','fNums']){$(id).checked=filtro(id);$(id).onchange=async()=>{store(id,$(id).checked?'1':'0');
+  if(curFile&&parts.length){const fr=i/Math.max(1,parts.length-1),era=playing;await openFile(curFile,true);i=Math.round(fr*Math.max(0,parts.length-1));mark();if(era)go(i,true)}}}
 const OLD={'0.7':'0.7|0.85','1':'1|1','1.4':'1.15|1.08'};
 const t0=store('tono');$('pitch').value=(t0&&t0.includes('|'))?t0:(OLD[t0]||'1|1');
 // Estilo de voz: tono y ritmo sobre la voz elegida del celular
-function applyStyle(u){const [p,m]=$('pitch').value.split('|').map(Number);u.pitch=p;u.rate=Math.min(2.5,+$('rate').value*m)}
+function applyStyle(u){const [p,m]=$('pitch').value.split('|').map(Number);u.pitch=p;u.rate=Math.min(3,+$('rate').value*m)}
 const SAMPLE={es:'Hola, así sueno leyendo tus documentos.',en:'Hello, this is how I sound reading your documents.',pt:'Olá, é assim que eu soo lendo seus documentos.',fr:'Bonjour, voici ma voix pour lire vos documents.',it:'Ciao, ecco come suono leggendo i tuoi documenti.',de:'Hallo, so klinge ich, wenn ich deine Dokumente lese.',zh:'你好，这就是我朗读你的文档时的声音。',ru:'Привет, вот так я звучу, когда читаю твои документы.'};
 $('test').onclick=()=>{
   if(!synth)return;
@@ -560,7 +680,7 @@ $('test').onclick=()=>{
 };
 $('pitch').onchange=()=>{store('tono',$('pitch').value);if(playing)speak()};
 $('rate').oninput=()=>$('rv').textContent=(+$('rate').value).toFixed(1);
-$('rate').onchange=()=>{if(playing)speak()};
+$('rate').onchange=()=>{progress();if(playing)speak()};
 $('voice').onchange=()=>{const n=$('voice').value,v=n&&voices.find(x=>x.name===n);if(v)store('voz:'+vLang(v),n);if(key)store('vozdoc:'+key,n);if(playing)speak()};
 
 // Uso en el auto. Un audio silencioso en bucle hace que Android trate la lectura como música,
@@ -590,7 +710,7 @@ if(ms){
   h('seekbackward',()=>go(i-5));h('seekforward',()=>go(i+5));
 }
 // Si Android corta la voz con la pantalla apagada, se retoma desde la frase actual
-setInterval(()=>{if(playing&&synth&&!synth.speaking&&!synth.pending)speak()},4000);
+setInterval(()=>{if(playing&&!espera&&synth&&!synth.speaking&&!synth.pending)speak()},4000);
 // Temporizador para dormir: detiene la lectura y la posición queda guardada para seguir después
 
 function clearSleep(){clearTimeout(sleepT);sleepT=0;sleepEnd=0;$('sleepInfo').textContent=''}
@@ -609,7 +729,7 @@ async function wake(){
 }
 $('awake').checked=store('pantalla')==='1';
 $('awake').onchange=()=>{store('pantalla',$('awake').checked?'1':'0');wake()};
-document.addEventListener('visibilitychange',()=>{wake();if(document.visibilityState==='visible'&&playing&&synth&&!synth.speaking)speak()});
+document.addEventListener('visibilitychange',()=>{wake();if(document.visibilityState==='visible'&&playing&&!espera&&synth&&!synth.speaking)speak()});
 // Último documento, para retomarlo al abrir la app
 async function saveLast(f){try{await (await caches.open('lector-ultimo')).put('ultimo',new Response(f,{headers:{'content-type':f.type||'application/octet-stream','x-name':encodeURIComponent(f.name)}}))}catch(e){}}
 async function loadLast(){try{const r=await (await caches.open('lector-ultimo')).match('ultimo');if(r&&!parts.length)await openFile(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}),true)}catch(e){}}
@@ -617,14 +737,14 @@ async function loadLast(){try{const r=await (await caches.open('lector-ultimo'))
 const WEB_URL='https://alansolanoamoros.github.io/lector/web/';
 // Compartir la app. Cuando esté en Google Play, cambiar APP_URL por el enlace de la tienda.
 const APP_URL=new URL('./',location.href).href;
-const SHARE_MSG=tr('Uso Ignoto Lector para escuchar mis PDF, Word y libros mientras manejo o descanso. Es gratis, y cada año un porcentaje de lo recaudado será entregado para que niñas y niños con dificultades para leer, y personas con discapacidad visual, también puedan leer. Entra a su bosque y conócelo:');
+const SHARE_MSG=tr('Uso Ignoto Lector para escuchar mis PDF, Word y libros mientras manejo o descanso. Es gratis para quien lo necesita, y con parte de lo que pagan quienes pueden se realizarán talleres de lectura para niñas y niños con poco acceso. Entra a su bosque y conócelo:');
 const SHARE_URL=WEB_URL; // se comparte la web, para que la gente conozca la causa antes de entrar a la app
 $('share').onclick=async()=>{
   if(navigator.share){try{await navigator.share({title:'Ignoto Lector',text:SHARE_MSG,url:SHARE_URL})}catch(e){}return}
   location.href='https://wa.me/?text='+encodeURIComponent(SHARE_MSG+' '+SHARE_URL);
 };
 // LinkedIn no deja que una app escriba la publicación: se copia un texto sugerido para pegar, y LinkedIn muestra la tarjeta de vista previa de la página.
-const LI_MSG=tr('Les comparto Ignoto Lector, una app gratuita que lee en voz alta tus PDF, Word y libros digitales. Me sirve para aprovechar el tiempo en el tráfico. Además, cada año un porcentaje de lo recaudado será entregado para que niñas y niños con dificultades para leer, y personas con discapacidad visual, también puedan leer. Conozcan su bosque en el enlace de abajo.');
+const LI_MSG=tr('Les comparto Ignoto Lector, una app que lee en voz alta tus PDF, Word y libros digitales. Me sirve para aprovechar el tiempo en el tráfico. Es gratuita para quien la necesita, y con parte de los beneficios recaudados se realizarán talleres de lectura para niñas y niños con poco acceso. Conozcan su bosque en el enlace de abajo.');
 $('li').onclick=()=>{
   // Primero se abre LinkedIn (dentro del toque, para que el celular no lo bloquee) y luego se copia el mensaje.
   window.open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(WEB_URL),'_blank','noopener');
@@ -665,10 +785,11 @@ function chime(){
       o.connect(g).connect(a.destination);o.start(t+d);o.stop(t+d+.4)});
     setTimeout(()=>a.close(),900)}catch(e){}
 }
-const WELCOME=tr('Hola, bienvenido a Ignoto Lector. Esta app lee en voz alta tus archivos PDF y Word. En el inicio están el botón Seguir escuchando, el botón Abrir documento, para PDF, Word, EPUB o texto, y tu biblioteca con los documentos que abriste. Arriba a la derecha están el cambio de pantalla clara u oscura y el botón Menú. Cuando lees, abajo están los botones Atrás, Escuchar y Adelante; más abajo, la velocidad, los capítulos y la voz; y arriba a la izquierda, la flecha para volver al inicio. En el Menú están el temporizador, probar la voz, la guía por voz, compartir y Apoya la causa. Cuando vuelvas, la app sigue donde te quedaste. Mientras esté activa la guía, te iré diciendo lo que pasa. Esta app es gratis y ayuda a que más niñas y niños con dificultades para leer, y más personas con discapacidad visual, disfruten de los libros; puedes sumarte con el botón Quiero ser parte, en el inicio. En esta pantalla hay dos botones. El primero dice Seguir con la guía por voz. El segundo, más abajo, dice Desactivar la guía; úsalo si ves bien la pantalla.');
+const WELCOME=tr('Hola, bienvenido a Ignoto Lector. Esta app lee en voz alta tus archivos PDF y Word. En el inicio están el botón Seguir escuchando, el botón Abrir documento, para PDF, Word, EPUB o texto, el botón Escribir o pegar texto, y tu biblioteca con los documentos que abriste. Arriba a la derecha están el cambio de pantalla clara u oscura y el botón Menú. Cuando lees, abajo están la barra de avance, que puedes deslizar, y los botones Atrás, Escuchar, Adelante y Repetir; más abajo, la velocidad, los capítulos y la voz; y arriba a la izquierda, la flecha para volver al inicio. En el Menú están el tamaño de letra, la pausa entre frases, el temporizador, probar la voz, la guía por voz, la lectura académica, compartir y Únete a la causa. Cuando vuelvas, la app sigue donde te quedaste. Mientras esté activa la guía, te iré diciendo lo que pasa. Ignoto Lector es gratis para quien lo necesita; si puedes, únete a la causa con el botón Quiero ser parte, en el inicio. En esta pantalla hay dos botones. El primero dice Seguir con la guía por voz. El segundo, más abajo, dice Desactivar la guía; úsalo si ves bien la pantalla.');
 function showGuide(open){
   $('guia').hidden=!open;if(!open)$('gArt').querySelector('video')?.pause();
   document.querySelector('main').inert=open;document.querySelector('footer').inert=open;
+  if(!open&&store('idioma')&&!store('bienvenida'))setTimeout(bienvenida,350); // la primera vez, después de Inicio e idioma
 }
 
 // Carátula: tres videos (noche de lectura, libro que se abre y alguien escuchando mientras maneja), uno distinto cada vez que se abre la app. Las animaciones quedan de respaldo.
@@ -784,7 +905,7 @@ addEventListener('dragleave',e=>{if(!isFiles(e))return;if(--dragN<=0){dragN=0;$(
 addEventListener('drop',e=>{if(!isFiles(e))return;e.preventDefault();dragN=0;$('drop').hidden=true;const f=e.dataTransfer.files[0];if(f){if(playing)stop();openFile(f)}});
 // Deslizar hacia abajo en el inicio (arriba del todo) para actualizar la app a su última versión
 let ptrY=null,ptrD=0;
-const ptrOk=()=>!$('home').hidden&&$('guia').hidden&&$('idiomaIni').hidden&&!document.querySelector('dialog[open]')&&scrollY<=0;
+const ptrOk=()=>!$('home').hidden&&$('guia').hidden&&$('idiomaIni').hidden&&$('bienv').hidden&&!document.querySelector('dialog[open]')&&scrollY<=0;
 addEventListener('touchstart',e=>{ptrY=e.touches.length===1&&ptrOk()?e.touches[0].clientY:null;ptrD=0},{passive:true});
 addEventListener('touchmove',e=>{if(ptrY==null)return;ptrD=e.touches[0].clientY-ptrY;
   if(ptrD<15||scrollY>0){$('ptr').hidden=true;return}
@@ -807,12 +928,17 @@ const libKey=id=>new URL('biblio/'+encodeURIComponent(id),location.href).href;
 async function addToLib(f,id,known,fp){
   try{navigator.storage?.persist?.()}catch(e){} // pide al celular que no borre la biblioteca cuando le falta espacio
   const all=libGet(),old=all.find(x=>x.id===id),l=all.filter(x=>x.id!==id);
-  l.unshift({id,name:f.name,pct:old?old.pct:0,at:Date.now(),title:(old&&old.title)||known||'',fp:fp||curFp||(old&&old.fp)||''});
-  const drop=l.splice(50);libSet(l);
+  l.unshift({...(old||{}),id,name:f.name,pct:old?old.pct:0,at:Date.now(),title:(old&&old.title)||known||'',fp:fp||curFp||(old&&old.fp)||''});
+  const drop=l.splice(LIB_MAX);libSet(l);
+  if(drop.length)setTimeout(()=>aviso(tr('Tu biblioteca llegó a {0} libros, así que quité el más antiguo, «{1}».',LIB_MAX,nom(drop[0]))),1200);
   try{const c=await caches.open('lector-biblio');for(const x of drop)await c.delete(libKey(x.id));
     if(!await c.match(libKey(id)))await c.put(libKey(id),new Response(f,{headers:{'content-type':f.type||'application/octet-stream','x-name':encodeURIComponent(f.name)}}))}catch(e){}
-  renderHome();
+  renderHome();avisoEspacio();
 }
+const LIB_MAX=100;
+// Aviso, como máximo una vez al día, cuando al celular le queda poco espacio para la biblioteca
+async function avisoEspacio(){try{const e=await navigator.storage?.estimate?.();if(!e||!e.quota)return;
+  if(e.quota-e.usage<150*1048576||e.usage/e.quota>.85){const hoy=new Date().toDateString();if(store('avisoEspacio')!==hoy){store('avisoEspacio',hoy);setTimeout(()=>aviso(tr('Queda poco espacio para tu biblioteca. Quita los libros que ya no uses para que entren los nuevos.')),1500)}}}catch(e){}}
 function libPct(id,p){const l=libGet(),x=l.find(x=>x.id===id);if(x&&x.pct!==p){x.pct=p;x.at=Date.now();libSet(l)}}
 async function openLib(id){
   try{const r=await (await caches.open('lector-biblio')).match(libKey(id));
@@ -854,8 +980,8 @@ function pareceCodigo(n){const b=sinExt(n).trim(),al=b.replace(/[^\p{L}\p{N}]/gu
   return !al||/WA\d{3,}/i.test(b)||/^(doc|docs|document|documento|archivo|file|scan|escaneo|escaneado|img|image|pdf|upload|download|descarga)[\s_\-.]*[\d\s_\-.()a-f]*$/i.test(b)||/^[0-9a-f_\-]{12,}$/i.test(b)||dig/al.length>=.4}
 function limpiaTitulo(t){t=String(t||'').replace(/^Microsoft (Word|PowerPoint) - /i,'').replace(/\.(pdf|docx?|epub|txt)$/i,'').replace(/\s+/g,' ').trim();
   return t.length>=3&&t.length<=120&&!pareceCodigo(t)&&/\p{L}{2}/u.test(t)?t:''}
-function pedirNombre(id,modo){
-  const x=libGet().find(y=>y.id===id);if(!x||document.querySelector('dialog[open]'))return;
+function pedirNombre(id,modo,from){
+  const x=libGet().find(y=>y.id===id);if(!x||(document.querySelector('dialog[open]')&&!from))return;
   const nuevo=modo==='new',actual=nom(x),prop=nuevo?docTitle:actual;
   $('nTit').textContent=nuevo?tr('¿Cómo se llama este libro?'):tr('Cambiar nombre');
   $('nHint').hidden=!nuevo;$('nHint').textContent=docTitle?tr('Lo tomé del título del documento. Puedes dejarlo así o escribir otro.'):tr('Escribe un nombre que te ayude a reconocerlo.');
@@ -866,7 +992,7 @@ function pedirNombre(id,modo){
   $('nSave').textContent=nuevo?tr('Guardar en Mi biblioteca'):tr('Guardar');
   $('nSave').onclick=()=>{guardarNombre(id,$('nIn').value);$('nombreDlg').close()};
   $('nIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('nSave').click()}};
-  openDlg($('nombreDlg'),$('nTit'));setTimeout(()=>{$('nIn').focus();$('nIn').select()},60);
+  openDlg($('nombreDlg'),$('nTit'),from);setTimeout(()=>{$('nIn').focus();$('nIn').select()},60);
   speakGuide($('nTit').textContent+' '+(prop||''));
 }
 function guardarNombre(id,t){
@@ -876,19 +1002,25 @@ function guardarNombre(id,t){
   if(id===curId){docName=nom(x);if(ms)ms.metadata=null;meta()}
   renderHome();say(tr('Nombre guardado: {0}.',nom(x)));
 }
+let libMax=40; // la lista se carga por partes
+const carpetasDe=l=>[...new Set(l.map(x=>x.fol).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 function renderHome(){
-  const l=libGet(),first=l[0];
+  const all=libGet(),first=all[0];
+  const cs=carpetasDe(all);let ver=store('verCarpeta')||'';if(ver&&!cs.includes(ver)){ver='';store('verCarpeta','')}
+  $('carpetas').hidden=!cs.length;
+  $('carpetas').replaceChildren(...['',...cs].map(c=>{const b=document.createElement('button');b.type='button';b.textContent=c||tr('Todo');b.setAttribute('aria-pressed',String(c===ver));b.onclick=()=>{store('verCarpeta',c);libMax=40;renderHome();speakGuide(c?tr('Carpeta {0}.',c):tr('Todos tus libros.'))};return b}));
+  const l=ver?all.filter(x=>x.fol===ver):all;
   $('resumeBtn').hidden=!first;
   if(first){$('resumeName').textContent=nom(first);$('resumeFill').style.width=(first.pct||0)+'%';$('resumePct').textContent=tr('{0} % leído',first.pct||0);
     $('resumeBtn').setAttribute('aria-label',tr('Seguir escuchando {0}, {1} por ciento leído',nom(first),first.pct||0))}
-  $('libEmpty').hidden=l.length>0;
-  {const n=l.filter(x=>x.done).length;$('libLeidos').hidden=!n;$('libLeidos').textContent=n===1?tr('1 libro leído'):tr('{0} libros leídos',n)}
-  $('lib').replaceChildren(...l.map(x=>{
+  $('libEmpty').hidden=all.length>0;
+  {const n=all.filter(x=>x.done).length;$('libLeidos').hidden=!n;$('libLeidos').textContent=n===1?tr('1 libro leído'):tr('{0} libros leídos',n)}
+  $('lib').replaceChildren(...l.slice(0,libMax).map(x=>{
     const li=document.createElement('li'),b=document.createElement('button'),d=document.createElement('button');
-    b.className='libItem'+(x.done?' leido':'');b.setAttribute('aria-label',x.done?tr('{0}, leído. Mantén presionado para cambiar el nombre.',nom(x)):tr('{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre.',nom(x),x.pct||0));
+    b.className='libItem'+(x.done?' leido':'');b.setAttribute('aria-label',x.done?tr('{0}, leído. Mantén presionado para cambiar el nombre o la carpeta.',nom(x)):tr('{0}, {1} por ciento leído. Mantén presionado para cambiar el nombre o la carpeta.',nom(x),x.pct||0));
     b.innerHTML='<span class="libName"></span><span class="libMeta"><span class="libBar"><span></span></span><span class="libP"></span></span>';
-    b.querySelector('.libName').textContent=nom(x);b.querySelector('.libBar span').style.width=(x.done?100:(x.pct||0))+'%';b.querySelector('.libP').textContent=((x.name.match(/\.(pdf|docx|epub|txt)$/i)||[,''])[1].toUpperCase().replace('DOCX','WORD')+' · ').replace(/^ · /,'')+(x.done?tr('Leído'):(x.pct||0)+' %')+' · '+fecha(x.done||x.at);
-    let lpT=0,lpX=0,lpY=0,lpHecho=false;const abrirNombre=()=>{lpHecho=true;clearTimeout(lpT);try{navigator.vibrate?.(30)}catch(e){}pedirNombre(x.id,'edit')};
+    b.querySelector('.libName').textContent=nom(x);b.querySelector('.libBar span').style.width=(x.done?100:(x.pct||0))+'%';b.querySelector('.libP').textContent=((x.name.match(/\.(pdf|docx|epub|txt)$/i)||[,''])[1].toUpperCase().replace('DOCX','WORD')+' · ').replace(/^ · /,'')+(x.done?tr('Leído'):(x.pct||0)+' %')+' · '+fecha(x.done||x.at)+(x.fol&&!ver?' · '+x.fol:'');
+    let lpT=0,lpX=0,lpY=0,lpHecho=false;const abrirNombre=()=>{lpHecho=true;clearTimeout(lpT);try{navigator.vibrate?.(30)}catch(e){}abrirItem(x.id)};
     b.addEventListener('pointerdown',e=>{lpHecho=false;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);lpT=setTimeout(abrirNombre,550)});
     b.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-lpX)>10||Math.abs(e.clientY-lpY)>10)clearTimeout(lpT)});
     for(const t of ['pointerup','pointercancel','pointerleave'])b.addEventListener(t,()=>clearTimeout(lpT));
@@ -896,7 +1028,8 @@ function renderHome(){
     b.onclick=()=>{if(lpHecho){lpHecho=false;return}openLib(x.id)};
     d.className='libDel';d.innerHTML=ICO_QUITAR;d.title=tr('Quitar de la biblioteca');d.setAttribute('aria-label',tr('Quitar {0} de la biblioteca',nom(x)));d.onclick=()=>delLib(x.id);
     li.append(b,d);return li}));
-  if(l.length&&!store('pistaNombre')&&$('guia').hidden){store('pistaNombre','1');setTimeout(()=>mostrar(tr('Mantén presionado un libro para cambiarle el nombre.')),1200)}
+  {const r=l.length-libMax;$('libMas').hidden=r<=0;if(r>0)$('libMas').textContent=tr('Ver más ({0})',r)}
+  if(l.length&&!store('pistaNombre')&&$('guia').hidden){store('pistaNombre','1');setTimeout(()=>mostrar(tr('Mantén presionado un libro para cambiarle el nombre o moverlo a una carpeta.')),1200)}
   if($('reader').hidden)$('status').textContent=first?tr('Toca Seguir escuchando para continuar con {0}, o abre otro documento.',nom(first)):tr('Elige un documento. Se procesa en tu celular.');
 }
 function showReader(){
@@ -911,34 +1044,73 @@ function showHome(){
 }
 $('homeBtn').onclick=()=>{if(history.state&&history.state.view==='reader')history.back();else showHome()};
 $('resumeBtn').onclick=()=>{const f=libGet()[0];if(f)openLib(f.id)};
-$('causaStrip').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'));const t=$('pUnico');t.setAttribute('tabindex','-1');t.scrollIntoView({block:'start'});t.focus();speakGuide(tr('Elige tu pago: único de 5, 10 o 15 dólares, o mensual desde 2 dólares.'))};
+$('causaStrip').onclick=()=>abrirCausa();
+$('libMas').onclick=()=>{libMax+=40;renderHome()};
+// Opciones de un libro (mantener presionado): cambiar el nombre o moverlo a una carpeta
+function abrirItem(id){
+  const x=libGet().find(y=>y.id===id);if(!x||document.querySelector('dialog[open]'))return;
+  $('itTit').textContent=nom(x);
+  $('itNombre').onclick=()=>pedirNombre(id,'edit',$('itemDlg'));
+  $('itCar').replaceChildren(...['',...carpetasDe(libGet())].map(c=>{const b=document.createElement('button');b.type='button';b.textContent=c||tr('Sin carpeta');b.setAttribute('aria-pressed',String((x.fol||'')===c));b.onclick=()=>moverA(id,c);return b}));
+  $('itNueva').value='';
+  $('itCrear').onclick=()=>{const c=$('itNueva').value.replace(/\s+/g,' ').trim().slice(0,30);if(!c){$('itNueva').focus();return}moverA(id,c)};
+  $('itNueva').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('itCrear').click()}};
+  openDlg($('itemDlg'),$('itTit'));speakGuide(nom(x)+'. '+tr('Puedes cambiarle el nombre o moverlo a una carpeta.'));
+}
+function moverA(id,c){const l=libGet(),x=l.find(y=>y.id===id);if(!x)return;x.fol=c;libSet(l);$('itemDlg').close();renderHome();
+  aviso(c?tr('Moví «{0}» a la carpeta {1}.',nom(x),c):tr('«{0}» quedó sin carpeta.',nom(x)))}
+// Escribir o pegar un texto: se guarda en Mi biblioteca como Texto 1, Texto 2…; el idioma se detecta solo
+$('escribirBtn').onclick=()=>{$('xIn').value='';openDlg($('textoDlg'),$('xTit'));setTimeout(()=>$('xIn').focus(),60);speakGuide(tr('Escribir o pegar texto')+'. '+tr('Escribe o pega aquí lo que quieres escuchar.'))};
+$('xCancel').onclick=()=>$('textoDlg').close();
+$('xSave').onclick=async()=>{
+  const t=$('xIn').value.trim();if(!t){$('xIn').focus();speakGuide(tr('Primero escribe o pega un texto.'));return}
+  const n=+(store('textoN')||0)+1;store('textoN',String(n));
+  const nombre=tr('Texto {0}',n),f=new File([t],'texto-'+n+'.txt',{type:'text/plain'});
+  $('textoDlg').close();await new Promise(r=>setTimeout(r,150));
+  await openFile(f);if(curId!==f.name+':'+f.size)return; // si no se pudo abrir, openFile ya avisó
+  const l=libGet(),x=l.find(y=>y.id===f.name+':'+f.size);if(x){x.title=nombre;libSet(l);recSet(x.fp||'id:'+x.id,{t:nombre})}
+  docName=nombre;if(ms)ms.metadata=null;meta();renderHome();
+  say(tr('Guardé tu texto como {0}. Toca Escuchar. Para cambiarle el nombre, mantenlo presionado en Mi biblioteca.',nombre));
+};
 // El documento que estaba abierto antes de que existiera la biblioteca pasa a ella
 async function initLib(){
   try{if(!libGet().length){const r=await (await caches.open('lector-ultimo')).match('ultimo');
     if(r){const f=new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')});await addToLib(f,f.name+':'+f.size)}}}catch(e){}
   renderHome();
-  {let n=0;const t=setInterval(()=>{if(invitarSiToca()||++n>40)clearInterval(t)},3000)} // espera a que la persona llegue al inicio
+  {const n=+(store('aperturas')||0)+1;store('aperturas',String(n));if(n%CADA_APERTURAS===0)setTimeout(()=>invitar('apertura'),3000)} // cada 15 aperturas
+  cargarCifras();
 }
 // Pantalla clara u oscura, a gusto de cada lector
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
 function themeLabel(){const d=isDark();$('themeBtn').textContent=d?'☀':'☾';$('themeBtn').setAttribute('aria-label',d?tr('Cambiar a pantalla clara'):tr('Cambiar a pantalla oscura'))}
 $('themeBtn').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;store('tema',t);themeLabel();speakGuide(t==='dark'?tr('Pantalla oscura.'):tr('Pantalla clara.'))};
 themeLabel();matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',themeLabel);
-$('causaBtn').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'),$('menu'));speakGuide(tr('Apoya la causa. Aquí está quiénes somos, la causa y las opciones de pago.'))};
-$('cClose').onclick=()=>$('causa').close();
+$('causaBtn').onclick=()=>abrirCausa($('menu'));
+function abrirCausa(from){$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'),from);cargarCifras();
+  speakGuide(tr('Únete a la causa')+'. '+tr('Pago único de 2, 10 o 50 dólares, u otro monto. Planes de 2,5 dólares al mes o 19 dólares al año. Al final está el botón Necesito usar Ignoto Lector gratis.'))}
+const GRATIS=()=>aviso(tr('Claro que sí. Ignoto Lector es para ti, úsalo todo lo que necesites.'));
+$('gratisBtn').onclick=()=>{$('causa').close();GRATIS()};
 document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{const t=tr('Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer sumarte.');$('pagoInfo').textContent=t;speakGuide(t)});
-$('pagoMes').onclick=()=>{const v=parseFloat(String($('montoMes').value).replace(',','.'));const t=!(v>=2)?tr('El mínimo es {0} al mes.','$2'):tr('Gracias. El pago mensual de {0} estará disponible pronto, cuando la app esté en Google Play.','$'+v);$('pagoInfo').textContent=t;speakGuide(!(v>=2)?tr('El mínimo es {0} al mes.',tr('{0} dólares',2)):tr('Gracias. El pago mensual de {0} estará disponible pronto, cuando la app esté en Google Play.',tr('{0} dólares',v)))};
+// Otro monto, de 2 en 2 dólares
+let otro=20;function pintaOtro(){$('oVal').textContent='US$'+otro;$('oMenos').disabled=otro<=2}
+$('oMenos').onclick=()=>{otro=Math.max(2,otro-2);pintaOtro();speakGuide(tr('{0} dólares',otro))};
+$('oMas').onclick=()=>{otro=Math.min(1000,otro+2);pintaOtro();speakGuide(tr('{0} dólares',otro))};
+$('oPagar').onclick=()=>{const t=tr('Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer sumarte.');$('pagoInfo').textContent=t;speakGuide(t)};pintaOtro();
 function abrirWeb(){window.open(WEB_URL,'_blank','noopener')}
 // Libro leído e invitación a la causa.
 // Al terminar de escuchar un documento se pregunta si se marca como leído; la marca queda solo en el celular.
-// En la siguiente apertura de la app, si hay un libro recién terminado, aparece una invitación amable a la causa:
-// como máximo una vez cada 7 días aunque se terminen varios libros, nunca a quien ya pagó, y con "Ahora no" a la vista.
-const INVITA_DIAS=7;
+// La invitación a unirse a la causa sale al terminar el primer libro y cada 15 aperturas de la app.
+// Nunca a quien pagó (pago único o plan activo); si alguien cancela su plan, vuelve a verla.
+// Cuando Google Play Billing esté activo: al confirmar un pago único se guarda store('pagoHecho','1');
+// con un plan activo store('planActivo','1'), y store('planActivo','0') cuando Google Play informe que se canceló.
+const CADA_APERTURAS=15;
+const pagador=()=>store('pagoHecho')==='1'||store('planActivo')==='1';
 function ofrecerLeido(){
-  const x=libGet().find(y=>y.id===curId);if(!x||x.done||x.noAsk)return;
+  const x=libGet().find(y=>y.id===curId);if(!x||x.done||x.noAsk){trasTerminar();return}
   $('lTxt').textContent=tr('Llegaste al final de «{0}».',nom(x));
   openDlg($('leidoDlg'),$('lTit'));speakGuide(tr('Llegaste al final de «{0}».',nom(x))+' '+tr('¿Marcar como leído?'));
 }
+function trasTerminar(){if(store('primerLibro'))return;store('primerLibro','1');setTimeout(()=>invitar('texto'),1800)}
 function celebrar(){
   const c=document.createElement('div');c.id='confeti';c.setAttribute('aria-hidden','true');
   for(let k=0;k<14;k++){const e=document.createElement('i');e.textContent=k%3?'✦':'★';const a=Math.random()*Math.PI*2,d=120+Math.random()*160;
@@ -947,22 +1119,54 @@ function celebrar(){
   document.body.append(c);setTimeout(()=>c.remove(),2200);try{navigator.vibrate?.([30,60,30])}catch(e){}
 }
 $('lSi').onclick=()=>{const l=libGet(),x=l.find(y=>y.id===curId);
-  if(x){x.done=Date.now();x.pct=100;libSet(l);store('invitaLibro',nom(x))}
-  $('leidoDlg').close();celebrar();renderHome();aviso(tr('Marcado como leído. ¡Felicitaciones!'))};
-$('lNo').onclick=()=>{const l=libGet(),x=l.find(y=>y.id===curId);if(x){x.noAsk=1;libSet(l)}$('leidoDlg').close()};
-// Cuando los pagos de Google Play estén activos, al confirmarse una compra se guarda store('pagoHecho','1') y la invitación deja de salir.
-function invitarSiToca(){
-  const libro=store('invitaLibro');if(!libro||store('pagoHecho'))return true;
-  const ult=+(store('invitaUlt')||0);if(Date.now()-ult<INVITA_DIAS*864e5)return true;
-  if(document.querySelector('dialog[open]')||!$('guia').hidden||!$('idiomaIni').hidden||$('home').hidden||!$('reader').hidden)return false;
-  store('invitaUlt',String(Date.now()));store('invitaLibro','');
-  $('invTit').textContent=tr('Terminaste «{0}»',libro);
-  openDlg($('invitaDlg'),$('invTit'));speakGuide(tr('Terminaste «{0}»',libro)+'. '+tr('¿Te unes a la causa con un pago único o mensual?'));
-  return true;
+  if(x){x.done=Date.now();x.pct=100;libSet(l)}
+  $('leidoDlg').close();celebrar();renderHome();aviso(tr('Marcado como leído. ¡Felicitaciones!'));trasTerminar()};
+$('lNo').onclick=()=>{const l=libGet(),x=l.find(y=>y.id===curId);if(x){x.noAsk=1;libSet(l)}$('leidoDlg').close();trasTerminar()};
+function invitar(tipo,intento=0){
+  if(pagador())return;
+  if(document.querySelector('dialog[open]')||!$('guia').hidden||!$('idiomaIni').hidden||!$('bienv').hidden||playing){if(intento<40)setTimeout(()=>invitar(tipo,intento+1),3000);return}
+  const t=tipo==='texto'?tr('¿Te sirvió este texto?'):tr('Únete a la causa');
+  $('invTit').textContent=t;
+  openDlg($('invitaDlg'),$('invTit'));speakGuide(t+' '+tr('Ignoto Lector es gratis para quien lo necesita. Si puedes pagarlo, tu pago ayuda a mejorar el servicio y a hacer talleres de lectura para niñas y niños con poco acceso.'));
 }
-$('iNo').onclick=()=>$('invitaDlg').close();
-$('iSi').onclick=()=>{$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'),$('invitaDlg'));const t=$('pUnico');t.setAttribute('tabindex','-1');t.scrollIntoView({block:'start'});t.focus();speakGuide(tr('Elige tu pago: único de 5, 10 o 15 dólares, o mensual desde 2 dólares.'))};
-$('webBtn').onclick=abrirWeb;$('webMenu').onclick=abrirWeb;
+$('iNo').onclick=()=>{$('invitaDlg').close();GRATIS()};
+$('iSi').onclick=()=>abrirCausa($('invitaDlg'));
+$('webMenu').onclick=abrirWeb;
+// Barra del fondo y cifras de lectores: un archivo en el hosting (cifras.json) que Alan actualiza una vez al mes.
+// "avance" es el porcentaje de la meta del año (0 a 100), "lectores" las descargas y "pagan" quienes pagaron. Para reiniciar el año, avance vuelve a 0.
+const CIFRAS_URL='https://ignotolector.com/cifras.json';
+function pintarCifras(c){
+  const av=Math.max(0,Math.min(100,+(c&&c.avance)||0)),le=Math.max(0,Math.round(+(c&&c.lectores)||0)),pa=Math.max(0,Math.round(+(c&&c.pagan)||0));
+  document.querySelectorAll('.fondoFill').forEach(e=>e.style.width=av+'%');
+  document.querySelectorAll('.fondoBar').forEach(e=>{e.setAttribute('aria-valuenow',av);e.setAttribute('aria-valuetext',tr('{0} % de la meta del año',av))});
+  const n=v=>v.toLocaleString(UI),t=le?tr('{0} personas leen con Ignoto, {1} lo pagan',n(le),n(pa)):'';
+  for(const id of ['cifrasHome','cifrasCausa']){$(id).textContent=t;$(id).hidden=!t}
+}
+async function cargarCifras(){
+  try{pintarCifras(JSON.parse(store('cifras')||'null'))}catch(e){}
+  for(const u of [CIFRAS_URL,'cifras.json']){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok){const c=await r.json();store('cifras',JSON.stringify(c));pintarCifras(c);return}}catch(e){}}
+}
+// Bienvenida: tres pantallas la primera vez, después de Inicio y del idioma. Cada una con Siguiente, Saltar y la guía por voz.
+const BIEN=[
+ ['Escucha lo que quieras leer','Abre un PDF, Word, EPUB o texto, o escribe y pega el tuyo. Ignoto Lector lo lee en voz alta y resalta cada frase.'],
+ ['Elige tu voz','Las voces están ordenadas por región. Elige una, toca Escuchar esta voz para oírla y ajusta la velocidad.'],
+ ['Únete a la causa','Ignoto Lector es gratis para quien lo necesita. Si puedes unirte a la causa, ayudarás a mantener el servicio y a llevar talleres de lectura a niñas y niños.']];
+var bPaso=0;
+function bienvenida(){if(!$('bienv').hidden||store('bienvenida'))return;bPaso=0;$('bienv').hidden=false;document.querySelector('main').inert=true;document.querySelector('footer').inert=true;bMostrar()}
+function bVoces(){$('bVoice').replaceChildren(...[...$('voice').children].map(n=>n.cloneNode(true)));$('bVoice').value=$('voice').value;$('bRate').value=$('rate').value;$('bRv').textContent=(+$('bRate').value).toFixed(1)}
+function bMostrar(){
+  const [t,x]=BIEN[bPaso],ult=bPaso===BIEN.length-1;
+  $('bTit').textContent=tr(t);$('bTxt').textContent=tr(x);$('bPaso').textContent=tr('Paso {0} de {1}',bPaso+1,BIEN.length);
+  $('bVoz').hidden=bPaso!==1;$('bArt').hidden=bPaso===1;if(bPaso===1)bVoces();
+  $('bSig').textContent=tr(ult?'Empezar a leer':'Siguiente');$('bSaltar').hidden=ult;$('bTit').focus();
+  speakGuide(tr(t)+'. '+tr(x)+' '+tr(ult?'Toca Empezar a leer.':'Toca Siguiente, o Saltar arriba a la derecha.'));
+}
+function bFin(){store('bienvenida','1');synth?.cancel();$('bienv').hidden=true;document.querySelector('main').inert=false;document.querySelector('footer').inert=false;renderHome();$('resumeBtn').hidden?document.querySelector('.open')?.focus?.():$('resumeBtn').focus()}
+$('bSig').onclick=()=>{if(bPaso<BIEN.length-1){bPaso++;bMostrar()}else bFin()};
+$('bSaltar').onclick=bFin;
+$('bVoice').onchange=()=>{$('voice').value=$('bVoice').value;const n=$('voice').value,v=n&&voices.find(x=>x.name===n);if(v)store('voz:'+vLang(v),n)};
+$('bRate').oninput=()=>{$('rate').value=$('bRate').value;const r=(+$('bRate').value).toFixed(1);$('bRv').textContent=r;$('rv').textContent=r};
+$('bOir').onclick=()=>$('test').onclick();
 </script>
 </body>
 </html>
