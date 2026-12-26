@@ -134,6 +134,7 @@ dialog{background:var(--txLino),var(--card)}
 .fondoNota{display:block;font-size:13px;color:var(--mut)}.cifras{font-size:15px;color:var(--mut);margin:6px 0 12px}
 .causaCard .fondo{margin:12px 0 4px}.cFrase{font-size:17px}
 .pagos small{display:block;font-size:12px;font-weight:600;color:var(--mut)}.pagos .reco{border:2px solid var(--ac)}.pagos .reco small{color:var(--ac)}.pagos.dos{grid-template-columns:1fr 1fr}
+.icoAviso{background:#3a2c14;color:#ffd68c;font-weight:600;font-size:14px;border-radius:10px;padding:10px 12px;margin:8px 0}.pagos{row-gap:8px}
 .icoPrev{display:flex;align-items:center;gap:14px;margin:8px 0}.icoPrev img{width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.25)}.icoPrev span{font-weight:700;font-size:18px}
 .icoColores{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.icoColores button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-height:auto;font-size:13px;font-weight:600;position:relative}.icoColores button img{width:44px;height:44px;border-radius:11px}.icoColores button[aria-pressed="true"]{outline:3px solid var(--ac);outline-offset:-3px}.icoColores small{font-size:11px;color:var(--mut);font-weight:600}.icoColores .cand{position:absolute;top:4px;right:6px;font-size:13px}
 .otro{display:flex;align-items:center;gap:8px;margin:10px 0 4px;flex-wrap:wrap}.otro span{flex:1 0 100%;font-weight:600}.otro button{flex:0 0 52px;font-size:24px}.otro output{min-width:5em;text-align:center;font-size:20px;font-weight:700}.otro .pagoMes{flex:1}
@@ -249,10 +250,11 @@ dialog{width:min(80vw,720px)}
 <div class="fondo"><span class="fondoTit">Fondo estimado para talleres</span><div class="fondoBar" role="progressbar" aria-label="Fondo estimado para talleres" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="fondoFill"></span></div><span class="fondoNota">Se confirma al cierre del año</span></div>
 <p class="cifras" id="cifrasCausa" hidden></p>
 <h2 id="pUnico">Pago único</h2>
+<p class="nMut">Toca un monto y, en la ventana de Google Play, elige cuántas veces pagarlo (hasta 10).</p>
 <div class="pagos" role="group" aria-labelledby="pUnico">
-<button class="pago" aria-label="Pago único de 2 dólares">US$2</button><button class="pago reco" aria-label="Pago único de 10 dólares, recomendado">US$10<small>Recomendado</small></button><button class="pago" aria-label="Pago único de 50 dólares">US$50</button>
+<button class="pago" aria-label="Pago único de 2 dólares">US$2</button><button class="pago" aria-label="Pago único de 5 dólares">US$5</button><button class="pago reco" aria-label="Pago único de 10 dólares, recomendado">US$10<small>Recomendado</small></button>
+<button class="pago" aria-label="Pago único de 20 dólares">US$20</button><button class="pago" aria-label="Pago único de 50 dólares">US$50</button><button class="pago" aria-label="Pago único de 100 dólares">US$100</button>
 </div>
-<div class="otro" role="group" aria-labelledby="oTit"><span id="oTit">Otro monto</span><button id="oMenos" aria-label="Bajar 2 dólares">−</button><output id="oVal" aria-live="polite">US$20</output><button id="oMas" aria-label="Subir 2 dólares">+</button><button id="oPagar" class="pagoMes">Pagar</button></div>
 <h2 id="pPlan">Planes</h2>
 <div class="pagos dos" role="group" aria-labelledby="pPlan">
 <button class="pago" aria-label="Plan mensual de 2,5 dólares">US$2,5<small>al mes</small></button><button class="pago" aria-label="Plan anual de 19 dólares">US$19<small>al año</small></button>
@@ -263,6 +265,7 @@ dialog{width:min(80vw,720px)}
 <div class="icoPrev"><img id="icoGrande" src="iconos/azul.png" alt="" width="96" height="96"><span id="icoNom" aria-live="polite"></span></div>
 <div class="icoColores" id="icoColores" role="group" aria-labelledby="pIcono"></div>
 <p class="nMut" id="icoInfo"></p>
+<p class="icoAviso">Si cambias de celular o reinstalas la app, perderás el ícono plateado o dorado de un pago único.</p>
 <p id="pagoInfo" role="status" style="color:var(--mut);margin-top:8px"></p>
 <button id="gratisBtn" style="width:100%;margin-top:8px">Necesito usar Ignoto Lector gratis</button>
 </dialog>
@@ -1094,15 +1097,10 @@ $('themeBtn').onclick=()=>{const t=isDark()?'light':'dark';document.documentElem
 themeLabel();matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',themeLabel);
 $('causaBtn').onclick=()=>abrirCausa($('menu'));
 function abrirCausa(from){$('pagoInfo').textContent='';openDlg($('causa'),$('cTit'),from);cargarCifras();
-  speakGuide(tr('Únete a la causa')+'. '+tr('Pago único de 2, 10 o 50 dólares, u otro monto. Planes de 2,5 dólares al mes o 19 dólares al año. Al final está el botón Necesito usar Ignoto Lector gratis.'))}
+  speakGuide(tr('Únete a la causa')+'. '+tr('Pago único de 2, 5, 10, 20, 50 o 100 dólares; en la ventana de Google Play eliges cuántas veces, hasta 10. Planes de 2,5 dólares al mes o 19 dólares al año. Luego puedes ver los colores del ícono. Al final está el botón Necesito usar Ignoto Lector gratis.'))}
 const GRATIS=()=>aviso(tr('Claro que sí. Ignoto Lector es para ti, úsalo todo lo que necesites.'));
 $('gratisBtn').onclick=()=>{$('causa').close();GRATIS()};
 document.querySelectorAll('.pago').forEach(b=>b.onclick=()=>{const t=tr('Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer sumarte.');$('pagoInfo').textContent=t;speakGuide(t)});
-// Otro monto, de 2 en 2 dólares
-let otro=20;function pintaOtro(){$('oVal').textContent='US$'+otro;$('oMenos').disabled=otro<=2}
-$('oMenos').onclick=()=>{otro=Math.max(2,otro-2);pintaOtro();speakGuide(tr('{0} dólares',otro))};
-$('oMas').onclick=()=>{otro=Math.min(1000,otro+2);pintaOtro();speakGuide(tr('{0} dólares',otro))};
-$('oPagar').onclick=()=>{const t=tr('Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer sumarte.');$('pagoInfo').textContent=t;speakGuide(t)};pintaOtro();
 // Vista previa del ícono por color (solo dibujo en pantalla; el ícono real cambia cuando la app esté en Google Play).
 // Niveles previstos con Google Play Billing: cualquier pago o plan da los colores básicos; un pago de 10 dólares o más da el plateado;
 // un pago de 19 dólares o más, o el plan anual activo, da el dorado. Se guardará store('nivelIcono','1'|'2'|'3').

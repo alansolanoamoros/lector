@@ -1916,7 +1916,13 @@ Object.assign(window.I18N.en,{
 "El plateado se desbloquea con un pago de 10 dólares o más.": "Silver unlocks with a payment of 10 dollars or more.",
 "El dorado se desbloquea con un pago de 19 dólares o más, o con el plan anual mientras esté activo.": "Gold unlocks with a payment of 19 dollars or more, or with the yearly plan while it is active.",
 "Este color se desbloquea con cualquier pago o plan.": "This color unlocks with any payment or plan.",
-"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "For now this is a preview; the icon change will come with payments on Google Play."
+"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "For now this is a preview; the icon change will come with payments on Google Play.",
+"Toca un monto y, en la ventana de Google Play, elige cuántas veces pagarlo (hasta 10).": "Tap an amount and, in the Google Play window, choose how many times to pay it (up to 10).",
+"Pago único de 5 dólares": "One-time payment of 5 dollars",
+"Pago único de 20 dólares": "One-time payment of 20 dollars",
+"Pago único de 100 dólares": "One-time payment of 100 dollars",
+"Si cambias de celular o reinstalas la app, perderás el ícono plateado o dorado de un pago único.": "If you change phones or reinstall the app, you will lose the silver or gold icon from a one-time payment.",
+"Pago único de 2, 5, 10, 20, 50 o 100 dólares; en la ventana de Google Play eliges cuántas veces, hasta 10. Planes de 2,5 dólares al mes o 19 dólares al año. Luego puedes ver los colores del ícono. Al final está el botón Necesito usar Ignoto Lector gratis.": "One-time payment of 2, 5, 10, 20, 50 or 100 dollars; in the Google Play window you choose how many times, up to 10. Plans of 2.5 dollars a month or 19 dollars a year. Then you can see the icon colors. At the end is the button I need to use Ignoto Lector for free."
 });
 Object.assign(window.I18N.qu,{
 "p. {0}": "p. {0}",
@@ -2030,7 +2036,13 @@ Object.assign(window.I18N.qu,{
 "El plateado se desbloquea con un pago de 10 dólares o más.": "Qullqi llimp’iqa 10 dólarespi utaq aswanpi qullqichaspa kichakun.",
 "El dorado se desbloquea con un pago de 19 dólares o más, o con el plan anual mientras esté activo.": "Quri llimp’iqa 19 dólarespi utaq aswanpi qullqichaspa, utaq watapaq plan kawsachkaptin kichakun.",
 "Este color se desbloquea con cualquier pago o plan.": "Kay llimp’iqa ima qullqichaywanpas utaq planwanpas kichakun.",
-"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Kunanqa qhawarichiylla; íconota tikrayqa Google Play qullqichaykunawan chayamunqa."
+"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Kunanqa qhawarichiylla; íconota tikrayqa Google Play qullqichaykunawan chayamunqa.",
+"Toca un monto y, en la ventana de Google Play, elige cuántas veces pagarlo (hasta 10).": "Huk qullqita llamiy, Google Play ventanapitaq hayk’a kuti qullqichanaykita akllay (10-kama).",
+"Pago único de 5 dólares": "Huk kutilla 5 dólar",
+"Pago único de 20 dólares": "Huk kutilla 20 dólar",
+"Pago único de 100 dólares": "Huk kutilla 100 dólar",
+"Si cambias de celular o reinstalas la app, perderás el ícono plateado o dorado de un pago único.": "Celularniykita tikrankichu utaq app-ta wakmanta churankichu chayqa, huk kutilla qullqichaywan qullqi utaq quri íconota chinkachinki.",
+"Pago único de 2, 5, 10, 20, 50 o 100 dólares; en la ventana de Google Play eliges cuántas veces, hasta 10. Planes de 2,5 dólares al mes o 19 dólares al año. Luego puedes ver los colores del ícono. Al final está el botón Necesito usar Ignoto Lector gratis.": "Huk kutilla 2, 5, 10, 20, 50 utaq 100 dólares qullqichay; Google Play ventanapi hayk’a kutita akllanki, 10-kama. Planes: killapi 2,5 dólares utaq watapi 19 dólares. Chaymanta íconopa llimp’inkunata qhawayta atinki. Tukukuypi kachkan Ignoto Lectorta mana qullqiyuq llamk’achinay tiyan nisqa botón."
 });
 Object.assign(window.I18N.ay,{
 "p. {0}": "p. {0}",
@@ -2144,7 +2156,13 @@ Object.assign(window.I18N.ay,{
 "El plateado se desbloquea con un pago de 10 dólares o más.": "Qullqi saminax 10 dólaresampi jan ukax juk’ampimpi payllasax jist’arasi.",
 "El dorado se desbloquea con un pago de 19 dólares o más, o con el plan anual mientras esté activo.": "Quri saminax 19 dólaresampi jan ukax juk’ampimpi payllasax, jan ukax maran planapax sarantaskipan jist’arasi.",
 "Este color se desbloquea con cualquier pago o plan.": "Aka saminax kuna payllampis jan ukax planampis jist’arasi.",
-"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Jichhax uñacht’äwikiwa; íconor mayjt’ayañax Google Play payllañanakampiw purini."
+"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Jichhax uñacht’äwikiwa; íconor mayjt’ayañax Google Play payllañanakampiw purini.",
+"Toca un monto y, en la ventana de Google Play, elige cuántas veces pagarlo (hasta 10).": "Mä qullqi llamkt’am, Google Play ventanapanx qhawqha kuti payllañ munta uk ajllim (10-kama).",
+"Pago único de 5 dólares": "Mä kutikiw 5 dólar",
+"Pago único de 20 dólares": "Mä kutikiw 20 dólar",
+"Pago único de 100 dólares": "Mä kutikiw 100 dólar",
+"Si cambias de celular o reinstalas la app, perderás el ícono plateado o dorado de un pago único.": "Celularam mayjt’aysta jan ukax app wasitat uchsta ukhaxa, mä kuti payllatat qullqi jan ukax quri íconox chhaqtaniwa.",
+"Pago único de 2, 5, 10, 20, 50 o 100 dólares; en la ventana de Google Play eliges cuántas veces, hasta 10. Planes de 2,5 dólares al mes o 19 dólares al año. Luego puedes ver los colores del ícono. Al final está el botón Necesito usar Ignoto Lector gratis.": "Mä kutikiw 2, 5, 10, 20, 50 jan ukax 100 dólares payllaña; Google Play ventanapanx qhawqha kuti uk ajllta, 10-kama. Planes: phaxsitak 2,5 dólares jan ukax maratak 19 dólares. Ukatx íconon saminakap uñjaraksnawa. Tukuyanx Ignoto Lector inamaya apnaqañ munta sasaw botón utji."
 });
 Object.assign(window.I18N.pt,{
 "p. {0}": "p. {0}",
@@ -2258,7 +2276,13 @@ Object.assign(window.I18N.pt,{
 "El plateado se desbloquea con un pago de 10 dólares o más.": "O prateado é desbloqueado com um pagamento de 10 dólares ou mais.",
 "El dorado se desbloquea con un pago de 19 dólares o más, o con el plan anual mientras esté activo.": "O dourado é desbloqueado com um pagamento de 19 dólares ou mais, ou com o plano anual enquanto estiver ativo.",
 "Este color se desbloquea con cualquier pago o plan.": "Esta cor é desbloqueada com qualquer pagamento ou plano.",
-"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Por enquanto é uma prévia; a troca de ícone chegará com os pagamentos no Google Play."
+"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Por enquanto é uma prévia; a troca de ícone chegará com os pagamentos no Google Play.",
+"Toca un monto y, en la ventana de Google Play, elige cuántas veces pagarlo (hasta 10).": "Toque em um valor e, na janela do Google Play, escolha quantas vezes pagá-lo (até 10).",
+"Pago único de 5 dólares": "Pagamento único de 5 dólares",
+"Pago único de 20 dólares": "Pagamento único de 20 dólares",
+"Pago único de 100 dólares": "Pagamento único de 100 dólares",
+"Si cambias de celular o reinstalas la app, perderás el ícono plateado o dorado de un pago único.": "Se você trocar de celular ou reinstalar o app, perderá o ícone prateado ou dourado de um pagamento único.",
+"Pago único de 2, 5, 10, 20, 50 o 100 dólares; en la ventana de Google Play eliges cuántas veces, hasta 10. Planes de 2,5 dólares al mes o 19 dólares al año. Luego puedes ver los colores del ícono. Al final está el botón Necesito usar Ignoto Lector gratis.": "Pagamento único de 2, 5, 10, 20, 50 ou 100 dólares; na janela do Google Play você escolhe quantas vezes, até 10. Planos de 2,5 dólares por mês ou 19 dólares por ano. Depois você pode ver as cores do ícone. No final está o botão Preciso usar o Ignoto Lector de graça."
 });
 Object.assign(window.I18N.fr,{
 "p. {0}": "p. {0}",
@@ -2372,7 +2396,13 @@ Object.assign(window.I18N.fr,{
 "El plateado se desbloquea con un pago de 10 dólares o más.": "L’argent se débloque avec un paiement de 10 dollars ou plus.",
 "El dorado se desbloquea con un pago de 19 dólares o más, o con el plan anual mientras esté activo.": "L’or se débloque avec un paiement de 19 dollars ou plus, ou avec le forfait annuel tant qu’il est actif.",
 "Este color se desbloquea con cualquier pago o plan.": "Cette couleur se débloque avec n’importe quel paiement ou forfait.",
-"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Pour l’instant c’est un aperçu ; le changement d’icône arrivera avec les paiements sur Google Play."
+"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Pour l’instant c’est un aperçu ; le changement d’icône arrivera avec les paiements sur Google Play.",
+"Toca un monto y, en la ventana de Google Play, elige cuántas veces pagarlo (hasta 10).": "Touche un montant et, dans la fenêtre de Google Play, choisis combien de fois le payer (jusqu’à 10).",
+"Pago único de 5 dólares": "Paiement unique de 5 dollars",
+"Pago único de 20 dólares": "Paiement unique de 20 dollars",
+"Pago único de 100 dólares": "Paiement unique de 100 dollars",
+"Si cambias de celular o reinstalas la app, perderás el ícono plateado o dorado de un pago único.": "Si tu changes de téléphone ou réinstalles l’application, tu perdras l’icône argent ou or d’un paiement unique.",
+"Pago único de 2, 5, 10, 20, 50 o 100 dólares; en la ventana de Google Play eliges cuántas veces, hasta 10. Planes de 2,5 dólares al mes o 19 dólares al año. Luego puedes ver los colores del ícono. Al final está el botón Necesito usar Ignoto Lector gratis.": "Paiement unique de 2, 5, 10, 20, 50 ou 100 dollars ; dans la fenêtre de Google Play, tu choisis combien de fois, jusqu’à 10. Forfaits de 2,5 dollars par mois ou 19 dollars par an. Ensuite, tu peux voir les couleurs de l’icône. À la fin se trouve le bouton J’ai besoin d’utiliser Ignoto Lector gratuitement."
 });
 Object.assign(window.I18N.de,{
 "p. {0}": "S. {0}",
@@ -2486,7 +2516,13 @@ Object.assign(window.I18N.de,{
 "El plateado se desbloquea con un pago de 10 dólares o más.": "Silber wird mit einer Zahlung ab 10 Dollar freigeschaltet.",
 "El dorado se desbloquea con un pago de 19 dólares o más, o con el plan anual mientras esté activo.": "Gold wird mit einer Zahlung ab 19 Dollar freigeschaltet oder mit dem Jahresplan, solange er aktiv ist.",
 "Este color se desbloquea con cualquier pago o plan.": "Diese Farbe wird mit jeder Zahlung oder jedem Plan freigeschaltet.",
-"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Vorerst ist das eine Vorschau; der Symbolwechsel kommt mit den Zahlungen bei Google Play."
+"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Vorerst ist das eine Vorschau; der Symbolwechsel kommt mit den Zahlungen bei Google Play.",
+"Toca un monto y, en la ventana de Google Play, elige cuántas veces pagarlo (hasta 10).": "Tippe auf einen Betrag und wähle im Google-Play-Fenster, wie oft du ihn zahlst (bis zu 10).",
+"Pago único de 5 dólares": "Einmalzahlung von 5 Dollar",
+"Pago único de 20 dólares": "Einmalzahlung von 20 Dollar",
+"Pago único de 100 dólares": "Einmalzahlung von 100 Dollar",
+"Si cambias de celular o reinstalas la app, perderás el ícono plateado o dorado de un pago único.": "Wenn du das Handy wechselst oder die App neu installierst, verlierst du das silberne oder goldene Symbol aus einer Einmalzahlung.",
+"Pago único de 2, 5, 10, 20, 50 o 100 dólares; en la ventana de Google Play eliges cuántas veces, hasta 10. Planes de 2,5 dólares al mes o 19 dólares al año. Luego puedes ver los colores del ícono. Al final está el botón Necesito usar Ignoto Lector gratis.": "Einmalzahlung von 2, 5, 10, 20, 50 oder 100 Dollar; im Google-Play-Fenster wählst du, wie oft, bis zu 10. Pläne für 2,5 Dollar im Monat oder 19 Dollar im Jahr. Danach siehst du die Farben des Symbols. Am Ende ist die Schaltfläche Ich muss Ignoto Lector kostenlos nutzen."
 });
 Object.assign(window.I18N.it,{
 "p. {0}": "p. {0}",
@@ -2600,7 +2636,13 @@ Object.assign(window.I18N.it,{
 "El plateado se desbloquea con un pago de 10 dólares o más.": "L’argento si sblocca con un pagamento di 10 dollari o più.",
 "El dorado se desbloquea con un pago de 19 dólares o más, o con el plan anual mientras esté activo.": "L’oro si sblocca con un pagamento di 19 dollari o più, o con il piano annuale finché è attivo.",
 "Este color se desbloquea con cualquier pago o plan.": "Questo colore si sblocca con qualsiasi pagamento o piano.",
-"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Per ora è un’anteprima; il cambio di icona arriverà con i pagamenti su Google Play."
+"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Per ora è un’anteprima; il cambio di icona arriverà con i pagamenti su Google Play.",
+"Toca un monto y, en la ventana de Google Play, elige cuántas veces pagarlo (hasta 10).": "Tocca un importo e, nella finestra di Google Play, scegli quante volte pagarlo (fino a 10).",
+"Pago único de 5 dólares": "Pagamento unico di 5 dollari",
+"Pago único de 20 dólares": "Pagamento unico di 20 dollari",
+"Pago único de 100 dólares": "Pagamento unico di 100 dollari",
+"Si cambias de celular o reinstalas la app, perderás el ícono plateado o dorado de un pago único.": "Se cambi telefono o reinstalli l’app, perderai l’icona argento o oro di un pagamento unico.",
+"Pago único de 2, 5, 10, 20, 50 o 100 dólares; en la ventana de Google Play eliges cuántas veces, hasta 10. Planes de 2,5 dólares al mes o 19 dólares al año. Luego puedes ver los colores del ícono. Al final está el botón Necesito usar Ignoto Lector gratis.": "Pagamento unico di 2, 5, 10, 20, 50 o 100 dollari; nella finestra di Google Play scegli quante volte, fino a 10. Piani da 2,5 dollari al mese o 19 dollari all’anno. Poi puoi vedere i colori dell’icona. Alla fine c’è il pulsante Ho bisogno di usare Ignoto Lector gratis."
 });
 Object.assign(window.I18N.zh,{
 "p. {0}": "第 {0} 页",
@@ -2714,7 +2756,13 @@ Object.assign(window.I18N.zh,{
 "El plateado se desbloquea con un pago de 10 dólares o más.": "支付 10 美元或以上即可解锁银色。",
 "El dorado se desbloquea con un pago de 19 dólares o más, o con el plan anual mientras esté activo.": "支付 19 美元或以上，或在年度方案有效期间，即可解锁金色。",
 "Este color se desbloquea con cualquier pago o plan.": "任何付款或方案都可解锁此颜色。",
-"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "目前只是预览；更换图标功能将随 Google Play 付款一同推出。"
+"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "目前只是预览；更换图标功能将随 Google Play 付款一同推出。",
+"Toca un monto y, en la ventana de Google Play, elige cuántas veces pagarlo (hasta 10).": "点一个金额，然后在 Google Play 窗口中选择支付几份（最多 10 份）。",
+"Pago único de 5 dólares": "一次性支付 5 美元",
+"Pago único de 20 dólares": "一次性支付 20 美元",
+"Pago único de 100 dólares": "一次性支付 100 美元",
+"Si cambias de celular o reinstalas la app, perderás el ícono plateado o dorado de un pago único.": "如果你更换手机或重新安装应用，一次性付款获得的银色或金色图标将会消失。",
+"Pago único de 2, 5, 10, 20, 50 o 100 dólares; en la ventana de Google Play eliges cuántas veces, hasta 10. Planes de 2,5 dólares al mes o 19 dólares al año. Luego puedes ver los colores del ícono. Al final está el botón Necesito usar Ignoto Lector gratis.": "一次性付款 2、5、10、20、50 或 100 美元；在 Google Play 窗口中选择份数，最多 10 份。方案为每月 2.5 美元或每年 19 美元。接着可以查看图标颜色。最后是“我需要免费使用 Ignoto Lector”按钮。"
 });
 Object.assign(window.I18N.ru,{
 "p. {0}": "с. {0}",
@@ -2828,5 +2876,11 @@ Object.assign(window.I18N.ru,{
 "El plateado se desbloquea con un pago de 10 dólares o más.": "Серебряный открывается при оплате от 10 долларов.",
 "El dorado se desbloquea con un pago de 19 dólares o más, o con el plan anual mientras esté activo.": "Золотой открывается при оплате от 19 долларов или с годовым тарифом, пока он активен.",
 "Este color se desbloquea con cualquier pago o plan.": "Этот цвет открывается при любой оплате или тарифе.",
-"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Пока это только предпросмотр; смена значка появится вместе с оплатой в Google Play."
+"Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.": "Пока это только предпросмотр; смена значка появится вместе с оплатой в Google Play.",
+"Toca un monto y, en la ventana de Google Play, elige cuántas veces pagarlo (hasta 10).": "Нажми на сумму и в окне Google Play выбери, сколько раз её оплатить (до 10).",
+"Pago único de 5 dólares": "Разовый платёж 5 долларов",
+"Pago único de 20 dólares": "Разовый платёж 20 долларов",
+"Pago único de 100 dólares": "Разовый платёж 100 долларов",
+"Si cambias de celular o reinstalas la app, perderás el ícono plateado o dorado de un pago único.": "Если ты сменишь телефон или переустановишь приложение, серебряный или золотой значок от разового платежа пропадёт.",
+"Pago único de 2, 5, 10, 20, 50 o 100 dólares; en la ventana de Google Play eliges cuántas veces, hasta 10. Planes de 2,5 dólares al mes o 19 dólares al año. Luego puedes ver los colores del ícono. Al final está el botón Necesito usar Ignoto Lector gratis.": "Разовый платёж 2, 5, 10, 20, 50 или 100 долларов; в окне Google Play ты выбираешь, сколько раз, до 10. Тарифы 2,5 доллара в месяц или 19 долларов в год. Затем можно посмотреть цвета значка. В конце есть кнопка Мне нужно пользоваться Ignoto Lector бесплатно."
 });
