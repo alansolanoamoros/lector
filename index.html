@@ -134,6 +134,8 @@ dialog{background:var(--txLino),var(--card)}
 .fondoNota{display:block;font-size:13px;color:var(--mut)}.cifras{font-size:15px;color:var(--mut);margin:6px 0 12px}
 .causaCard .fondo{margin:12px 0 4px}.cFrase{font-size:17px}
 .pagos small{display:block;font-size:12px;font-weight:600;color:var(--mut)}.pagos .reco{border:2px solid var(--ac)}.pagos .reco small{color:var(--ac)}.pagos.dos{grid-template-columns:1fr 1fr}
+.icoPrev{display:flex;align-items:center;gap:14px;margin:8px 0}.icoPrev img{width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.25)}.icoPrev span{font-weight:700;font-size:18px}
+.icoColores{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.icoColores button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-height:auto;font-size:13px;font-weight:600;position:relative}.icoColores button img{width:44px;height:44px;border-radius:11px}.icoColores button[aria-pressed="true"]{outline:3px solid var(--ac);outline-offset:-3px}.icoColores small{font-size:11px;color:var(--mut);font-weight:600}.icoColores .cand{position:absolute;top:4px;right:6px;font-size:13px}
 .otro{display:flex;align-items:center;gap:8px;margin:10px 0 4px;flex-wrap:wrap}.otro span{flex:1 0 100%;font-weight:600}.otro button{flex:0 0 52px;font-size:24px}.otro output{min-width:5em;text-align:center;font-size:20px;font-weight:700}.otro .pagoMes{flex:1}
 /* Repetir: flecha circular con un 1; se enciende cuando está activo */
 .rep{flex:0 0 56px;padding:0;display:flex;align-items:center;justify-content:center}.rep[aria-pressed=true]{background:var(--ac);color:var(--bg);border-color:var(--ac)}
@@ -256,6 +258,11 @@ dialog{width:min(80vw,720px)}
 <button class="pago" aria-label="Plan mensual de 2,5 dólares">US$2,5<small>al mes</small></button><button class="pago" aria-label="Plan anual de 19 dólares">US$19<small>al año</small></button>
 </div>
 <p class="nMut">Se renueva solo. Lo cancelas cuando quieras en Google Play.</p>
+<h2 id="pIcono">Tu ícono</h2>
+<p class="nMut">Quien hace un pago elige el color del ícono de Ignoto Lector en su celular. Toca un color para ver cómo se vería.</p>
+<div class="icoPrev"><img id="icoGrande" src="iconos/azul.png" alt="" width="96" height="96"><span id="icoNom" aria-live="polite"></span></div>
+<div class="icoColores" id="icoColores" role="group" aria-labelledby="pIcono"></div>
+<p class="nMut" id="icoInfo"></p>
 <p id="pagoInfo" role="status" style="color:var(--mut);margin-top:8px"></p>
 <button id="gratisBtn" style="width:100%;margin-top:8px">Necesito usar Ignoto Lector gratis</button>
 </dialog>
@@ -1096,6 +1103,18 @@ let otro=20;function pintaOtro(){$('oVal').textContent='US$'+otro;$('oMenos').di
 $('oMenos').onclick=()=>{otro=Math.max(2,otro-2);pintaOtro();speakGuide(tr('{0} dólares',otro))};
 $('oMas').onclick=()=>{otro=Math.min(1000,otro+2);pintaOtro();speakGuide(tr('{0} dólares',otro))};
 $('oPagar').onclick=()=>{const t=tr('Los pagos estarán disponibles pronto, cuando la app esté en Google Play. Gracias por querer sumarte.');$('pagoInfo').textContent=t;speakGuide(t)};pintaOtro();
+// Vista previa del ícono por color (solo dibujo en pantalla; el ícono real cambia cuando la app esté en Google Play).
+// Niveles previstos con Google Play Billing: cualquier pago o plan da los colores básicos; un pago de 10 dólares o más da el plateado;
+// un pago de 19 dólares o más, o el plan anual activo, da el dorado. Se guardará store('nivelIcono','1'|'2'|'3').
+const ICO=[['azul','Azul',0],['verde','Verde',0],['morado','Morado',0],['rojo','Rojo',0],['naranja','Naranja',0],['grafito','Grafito',0],['plateado','Plateado',10],['dorado','Dorado',19]];
+function icoInfo(c){return c[2]===10?tr('El plateado se desbloquea con un pago de 10 dólares o más.'):c[2]===19?tr('El dorado se desbloquea con un pago de 19 dólares o más, o con el plan anual mientras esté activo.'):tr('Este color se desbloquea con cualquier pago o plan.')}
+function icoVer(i,hablar){const c=ICO[i];$('icoGrande').src='iconos/'+c[0]+'.png';$('icoGrande').alt=tr('Vista previa del ícono en color {0}',tr(c[1]));$('icoNom').textContent=tr(c[1]);
+  $('icoInfo').textContent=icoInfo(c)+' '+tr('Por ahora es una vista previa; el cambio de ícono llegará con los pagos en Google Play.');
+  $('icoColores').querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i));if(hablar)speakGuide(tr(c[1])+'. '+icoInfo(c))}
+$('icoColores').replaceChildren(...ICO.map((c,i)=>{const b=document.createElement('button');b.type='button';
+  b.innerHTML=`<img src="iconos/${c[0]}.png" alt=""><span>${tr(c[1])}</span>`+(c[2]?`<small>${tr('Desde US${0}',c[2])}</small><span class="cand" aria-hidden="true">🔒</span>`:'');
+  b.setAttribute('aria-label',c[2]?tr('{0}, bloqueado, desde {1} dólares',tr(c[1]),c[2]):tr(c[1]));b.onclick=()=>icoVer(i,true);return b}));
+icoVer(0,false);
 function abrirWeb(){window.open(WEB_URL,'_blank','noopener')}
 // Libro leído e invitación a la causa.
 // Al terminar de escuchar un documento se pregunta si se marca como leído; la marca queda solo en el celular.
