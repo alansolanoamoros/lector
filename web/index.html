@@ -818,11 +818,11 @@ const resetWorld=()=>{if(state!=='explore'&&state!=='focus')return;closeBook();s
   setTimeout(()=>tw(1200,k=>setOpen(hero,1-ease(k)),()=>{sfx.thud();state='intro';$('intro').hidden=false;requestAnimationFrame(()=>{$('intro').style.opacity=1})}),1500)};
 $('brand').addEventListener('click',()=>{if(document.body.classList.contains('w3d'))resetWorld()});
 const visit=i=>{if(VMODE)sayNow(L().spots[i]);if(state==='intro'){openHero();return}if(state!=='explore')return;state='focus';focusI=i;const s=spotBooks[i];document.body.classList.remove('free');setSky(i);sfx.chime();
-  const L=s.b===hero?new T.Vector3(0,.15,0):new T.Vector3(s.p.x,1.05,s.p.z);
-  const dir=new T.Vector3(C.position.x-L.x,0,C.position.z-L.z).normalize();
-  const to=PORT()?L.clone().addScaledVector(dir,2.3).add(new T.Vector3(0,s.b===hero?3.2:1.6,0)):L.clone().addScaledVector(dir,s.b===hero?2.2:1.9).add(new T.Vector3(0,s.b===hero?2.9:1.25,0));
+  const LK=s.b===hero?new T.Vector3(0,.15,0):new T.Vector3(s.p.x,1.05,s.p.z);
+  const dir=new T.Vector3(C.position.x-LK.x,0,C.position.z-LK.z).normalize();
+  const to=PORT()?LK.clone().addScaledVector(dir,2.3).add(new T.Vector3(0,s.b===hero?3.2:1.6,0)):LK.clone().addScaledVector(dir,s.b===hero?2.2:1.9).add(new T.Vector3(0,s.b===hero?2.9:1.25,0));
   clearTimeout(closeT[i]);if(s.b!==hero)liftBook(s,true,1100);
-  camBusy=true;moveCam(to,L,1250,()=>{camBusy=false;setTimeout(()=>{if(state==='focus'&&focusI===i){setSky(-1);openBook(i)}},150)});
+  camBusy=true;moveCam(to,LK,1250,()=>{camBusy=false;setTimeout(()=>{if(state==='focus'&&focusI===i){setSky(-1);openBook(i)}},150)});
   emit(s.p.clone().setY(.5),36,true);
   if(!seen.has(i)){seen.add(i);labs[i].classList.add('seen');seenN=seen.size;updFound()}};
 window.__go=id=>{const i=SPOTS.indexOf(id);if(state==='intro'){openHero();setTimeout(()=>visit(i),4000)}else if(state==='explore')visit(i)};
